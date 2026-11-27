@@ -1,0 +1,51 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Syconn/SVC_Holograms/issues"
+
+[[mods]]
+modId = "${id}"
+version = "${version}"
+displayName = "${name}"
+displayURL = "https://github.com/Syconn/SVC_Holograms/tree/master"
+authors = "Syconn"
+description = '''
+${description}
+'''
+logoFile = "icon.png"
+logoBlur = false
+
+[[dependencies.${id}]]
+modId = "forge"
+mandatory = true
+versionRange = "[${forgeVersion},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraftVersion},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.svc]]
+modId = "architectury"
+mandatory = true
+versionRange = "[9.2.14,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.svc]]
+modId="voicechat"
+mandatory=false
+versionRange="[1.20.1-2.5.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.hero]]
+modId="midnightlib"
+mandatory=true
+versionRange="[1.9.2,)"
+ordering="AFTER"
+side="BOTH"
