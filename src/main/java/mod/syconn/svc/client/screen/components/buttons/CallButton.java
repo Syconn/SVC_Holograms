@@ -6,6 +6,7 @@ import mod.syconn.svc.utils.interfaces.IWidgetComponent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 public class CallButton extends ExpandedButton implements IWidgetComponent {
 
@@ -39,6 +40,11 @@ public class CallButton extends ExpandedButton implements IWidgetComponent {
 
     public Type getType() {
         return type;
+    }
+
+    @Override
+    public void setMessage(@NotNull Component msg) {
+        super.setMessage(msg);
     }
 
     public enum Type {

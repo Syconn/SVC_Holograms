@@ -20,9 +20,8 @@ public class HttpTextureMixin {
     private File file;
 
     @Inject(method = "loadCallback", at = @At(value = "HEAD"))
-    private void loadCallbackInject(NativeImage image, CallbackInfo ci) { // TODO Essentials Kills this
-        if (image == null) return;
-        else {
+    private void loadCallbackInject(NativeImage image, CallbackInfo ci) {
+        if (image != null && file != null) { // TODO Essentials Fix
             NativeImage copy = image.mappedCopy(op -> op);
             ResourceUtil.registerSkin(file.getName(), copy);
         }

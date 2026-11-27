@@ -27,7 +27,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
-public class HologramData { // TODO FIX WHY DEFAULT SKINS NO LOAD
+public class HologramData {
 
     public static final byte TRANSITION_TICKS = 16;
     private final int textureHeight = 64;

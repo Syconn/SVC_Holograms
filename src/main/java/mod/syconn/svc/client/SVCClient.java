@@ -12,10 +12,12 @@ import mod.syconn.svc.core.ModBlockEntities;
 import mod.syconn.svc.core.ModSounds;
 import mod.syconn.svc.item.HoloProjectorItem;
 import mod.syconn.svc.mixin.client.MinecraftAccessor;
+import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
 import mod.syconn.svc.utils.item.HologramTag;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -32,11 +34,16 @@ public class SVCClient {
         IModifiedPoseRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
 
         ClientLifecycleEvent.CLIENT_SETUP.register(SVCClient::setupEvent);
+        ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(SVCClient::onClientJoin);
         ClientTickEvent.CLIENT_PRE.register(SVCClient::playerTickEvent);
     }
 
     private static void setupEvent(Minecraft minecraft) {
         BlockEntityRendererRegistry.register(ModBlockEntities.HOLO_PROJECTOR.get(), HoloProjectorBlockEntityRenderer::new);
+    }
+
+    public static void onClientJoin(LocalPlayer player) {
+        Constants.TRACKER.clientPlayerJoined(player);
     }
 
     private static void playerTickEvent(Minecraft minecraft) {

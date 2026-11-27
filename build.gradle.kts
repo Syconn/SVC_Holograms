@@ -53,7 +53,7 @@ dependencies {
 loom {
     if (mod.isForge) {
         forge {
-            mixinConfigs("${mod.id}.mixins.json",)
+            mixinConfigs("${mod.id}.mixins.json")
         }
     }
 }

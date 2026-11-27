@@ -40,7 +40,8 @@ public class ResourceUtil {
 
     public static void loadGameProfile(String name, Runnable callback) {
         name = name.toLowerCase();
-        if (FontUtil.isValidPlayerName(name) && !PROFILE_CACHE.containsKey(name)) SkullBlockEntity.updateGameprofile(new GameProfile(Util.NIL_UUID, name), profile -> handleProfileCache(profile, p -> callback.run()));
+        if (FontUtil.isValidPlayerName(name) && !PROFILE_CACHE.containsKey(name))
+            SkullBlockEntity.updateGameprofile(new GameProfile(Util.NIL_UUID, name), profile -> handleProfileCache(profile, p -> callback.run()));
     }
 
     private static void handleProfileCache(GameProfile profile, Consumer<GameProfile> profileHandler) {

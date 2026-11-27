@@ -15,11 +15,18 @@ import net.minecraft.network.chat.FormattedText;
 
 public class ExpandedButton extends Button {
 
+    private boolean hologramButton = false;
+
+    public ExpandedButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, boolean hologramButton) {
+        this(xPos, yPos, width, height, displayString, handler, DEFAULT_NARRATION);
+        this.hologramButton = hologramButton;
+    }
+
     public ExpandedButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler) {
         this(xPos, yPos, width, height, displayString, handler, DEFAULT_NARRATION);
     }
 
-    public ExpandedButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, CreateNarration createNarration) {
+    private ExpandedButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, CreateNarration createNarration) {
         super(xPos, yPos, width, height, displayString, handler, createNarration);
     }
 

@@ -1,10 +1,13 @@
-Port 1.21.11 | 26.1.2
+26.1.2 - 26.3
 
-Add Updater
-WIKI
+Update WIKI
 
 Provide Chair?
 Data System (Prevent Holographic effect, armor, items, entities, specific, all)
 API and Multi Entity (Added Custom Item, Armor, Render Settings)
-Support Other Mods that break it: Essentials, Figura
-- Idea Essential Work around pull texture from SkullBlock Anyway?
+
+Changelog
+- Fixed sound playing after breaking block
+- Update Tracker
+- Updated Call menu so cleaner for own user calls
+- Essentials Crash Fix

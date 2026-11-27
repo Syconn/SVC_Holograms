@@ -75,6 +75,7 @@ public class CallMenuWidget implements IWidgetComponent {
         for (int i = 0; i < 3; i++) {
             final var v = i;
             var row = this.height * v;
+
             this.toggleButtons[v] = (ToggleButton) widgets.apply(new ToggleButton(this.x + 180, this.y + 21 + row, false, ToggleButton.Color.GREEN, b -> this.toggled(b, v)));
             this.callButtonsHandheld[v] = (CallButton) widgets.apply(new CallButton(this.x + 180, this.y + 17 + row, CallButton.Type.START, "Begin Call", b -> this.callHandheldPressed(v)));
             this.playerCountWidgets[v] = (PlayerCountWidget) widgets.apply(new PlayerCountWidget(this.x + 195, this.y + 28 + row));
@@ -177,9 +178,12 @@ public class CallMenuWidget implements IWidgetComponent {
             for (int i = scroll; i < Math.min(scroll + 3, this.shownJoinCallPlayers.size()); i++) {
                 var player = this.shownJoinCallPlayers.get(i);
                 var count = this.playerCountWidgets[i - scroll];
+                var me = isPlayerMe(player.profile);
                 count.visible = true;
                 count.setPlayers(player.players);
-                this.callButtons[i - scroll].visible = true;
+
+                if (!me) this.callButtons[i - scroll].visible = true;
+                else this.callButtons[i + 3 - scroll].setMessage(Component.literal("End Call"));
                 this.callButtons[i + 3 - scroll].visible = true;
             }
         } else {
@@ -197,7 +201,8 @@ public class CallMenuWidget implements IWidgetComponent {
             playerCalls.forEach(call -> {
                 var info = connection.getPlayerInfo(call.owner);
                 if (info != null) this.listedJoinCallPlayers.add(MenuData.ofJoin(info.getProfile(), call.callID, playerNames(call.callers, connection::getPlayerInfo)));
-            });        }
+            });
+        }
 
         this.search(this.lastSearch);
     }

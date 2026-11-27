@@ -38,7 +38,6 @@ public class BlockHoloProjectorSoundInstance extends AbstractTickableSoundInstan
 
         var level = Minecraft.getInstance().level;
         if (level != null && !(level.getBlockEntity(this.pos) instanceof HoloProjectorBlockEntity)) this.stop();
-        System.out.println();
     }
 
     public void forceStop() {
