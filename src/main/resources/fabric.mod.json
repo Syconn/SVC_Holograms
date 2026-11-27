@@ -28,10 +28,10 @@
     "fabricloader": "*",
     "fabric-api": ">=${fabricVersion}",
     "minecraft": ">=${minecraftVersion}",
-    "architectury": ">=9.2.14",
-    "midnightlib": ">=${midnight}"
+    "architectury": ">=9.2.14"
   },
-  "suggests": {
-    "another-mod": "*"
+  "recommends": {
+    "midnightlib": ">=${midnight}",
+    "voicechat": ">=${vc}"
   }
 }

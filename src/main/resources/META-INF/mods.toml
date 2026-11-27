@@ -39,13 +39,13 @@ side = "BOTH"
 [[dependencies.svc]]
 modId="voicechat"
 mandatory=false
-versionRange="[1.20.1-2.5.0,)"
+versionRange="[${vc},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.hero]]
 modId="midnightlib"
-mandatory=true
-versionRange="[1.9.2,)"
+mandatory=false
+versionRange="[${midnight},)"
 ordering="AFTER"
 side="BOTH"

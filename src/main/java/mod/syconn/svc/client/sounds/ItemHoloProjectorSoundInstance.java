@@ -1,5 +1,6 @@
 package mod.syconn.svc.client.sounds;
 
+import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.core.ModSounds;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -29,6 +30,9 @@ public class ItemHoloProjectorSoundInstance extends AbstractTickableSoundInstanc
 
     @Override
     public void tick() {
+        if (!SVCConfig.staticHologramSoundsOn) this.volume = 0f;
+        else this.volume = 0.3f;
+
         if (player.isRemoved()) {
             stop();
             return;

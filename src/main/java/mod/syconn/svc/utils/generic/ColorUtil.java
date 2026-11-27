@@ -1,8 +1,8 @@
 package mod.syconn.svc.utils.generic;
 
+import mod.syconn.svc.compat.midnight.SVCConfig;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import org.joml.Vector3f;
 
 public class ColorUtil {
 
@@ -24,13 +24,11 @@ public class ColorUtil {
                 srcR = (srcR * tintR) / 255;
                 srcG = (srcG * tintG) / 255;
                 srcB = (srcB * tintB) / 255;
-            }
-            case Add -> {
+            } case Add -> {
                 srcR = Mth.clamp(srcR + tintR, 0, 255);
                 srcG = Mth.clamp(srcG + tintG, 0, 255);
                 srcB = Mth.clamp(srcB + tintB, 0, 255);
-            }
-            case Overlay -> {
+            } case Overlay -> {
                 var srcRf = srcR / 255f;
                 var srcGf = srcG / 255f;
                 var srcBf = srcB / 255f;
@@ -59,14 +57,7 @@ public class ColorUtil {
 
     public static int hologramColor(int argb) {
         if (FastColor.ARGB32.alpha(argb) == 0) return argb;
-        return tint(grayScaled(argb), FastColor.ARGB32.color(255, 255, 148, 0), TintMode.Overlay);
-    }
-
-    public static int packRgb(int r, int g, int b) {
-        var rgb = (r & 0xFF);
-        rgb = (rgb << 8) + (g & 0xFF);
-        rgb = (rgb << 8) + (b & 0xFF);
-        return rgb | 0xFF000000;
+        return tint(grayScaled(argb), argbToAbgr((int) Long.parseLong(SVCConfig.holographicColoring.replace("#", ""), 16)), TintMode.Overlay);
     }
 
     public static int packArgb(int r, int g, int b, int a) {
@@ -77,16 +68,20 @@ public class ColorUtil {
         return rgb;
     }
 
+    public static int argbToAbgr(int color) {
+        int a = (color >> 24) & 0xFF;
+        int r = (color >> 16) & 0xFF;
+        int g = (color >> 8) & 0xFF;
+        int b = color & 0xFF;
+        return FastColor.ABGR32.color(a, b, g, r);
+    }
+
     public static int packFloatRgb(final float r, final float g, final float b) {
         return packFloatArgb(r, g, b, 0);
     }
 
     public static int packFloatArgb(final float r, final float g, final float b, final float a) {
         return packArgb((int)(r * 255), (int)(g * 255), (int)(b * 255), (int)(a * 255));
-    }
-
-    public static int packHsv(final float h, final float s, final float v) {
-        return packArgb((int)(h * 255), (int)(s * 255), (int)(v * 255), 0);
     }
 
     public static int hsvToRgbInt(final float hue, final float saturation, final float value) {
@@ -108,45 +103,6 @@ public class ColorUtil {
         };
     }
 
-    public static Vector3f hsvToRgb(final float hue, final float saturation, final float value) {
-        final var normalizedHue = (hue - (float)Math.floor(hue));
-        final var h = (int)(normalizedHue * 6);
-        final var f = normalizedHue * 6 - h;
-        final var p = value * (1 - saturation);
-        final var q = value * (1 - f * saturation);
-        final var t = value * (1 - (1 - f) * saturation);
-
-        return switch (h) {
-            case 0 -> new Vector3f(value, t, p);
-            case 1 -> new Vector3f(q, value, p);
-            case 2 -> new Vector3f(p, value, t);
-            case 3 -> new Vector3f(p, q, value);
-            case 4 -> new Vector3f(t, p, value);
-            case 5 -> new Vector3f(value, p, q);
-            default -> new Vector3f(0, 0, 0);
-        };
-    }
-
-    public static int argbToAbgr(int value) {
-        return FastColor.ABGR32.color((value >>> 24) & 0xFF, (value) & 0xFF, (value >>> 8) & 0xFF, (value >>> 16) & 0xFF);
-    }
-
-    public static float argbGetAf(int color) {
-        return ((color & 0xFF000000) >> 24) / 255f;
-    }
-
-    public static float argbGetRf(int color) {
-        return ((color & 0xFF0000) >> 16) / 255f;
-    }
-
-    public static float argbGetGf(int color) {
-        return ((color & 0xFF00) >> 8) / 255f;
-    }
-
-    public static float argbGetBf(int color) {
-        return (color & 0xFF) / 255f;
-    }
-
     public static float hsvGetH(int color) {
         return ((color & 0xFF0000) >> 16) / 255f;
     }
@@ -159,27 +115,10 @@ public class ColorUtil {
         return (color & 0xFF) / 255f;
     }
 
-    public static float getAlpha(double layer) {
-        return (float) Mth.clamp(1 - (layer / 100 + 0.4) / (1 + Math.exp(-0.3 * (layer - 22))), 0, 1);
-    }
-
-    public static float getSaturation(double layer, double target) {
-        var layeredSat = Mth.clamp((layer / 400 + 0.76) / (1 + Math.exp(-0.27 * (layer - 10))), 0, 1);
-        return (float)(layeredSat * target);
-    }
-
     public static float getValue(double layer, double target) {
         return (float) Mth.lerp(AnimationUtil.outCubic((float)(layer / 75)), 1, target);
     }
 
-    public static float getHue(double h, double x) {
-        return (float) Mth.clamp(-0.06 * Math.exp(-0.011 * Math.pow(x - 6, 2)) + h, 0, 1);
-    }
-
-    public static String toResourceId(int color) {
-        return String.format("%06x", color & 0xFFFFFF);
-    }
-    
     public enum TintMode {
         Add,
         Multiply,

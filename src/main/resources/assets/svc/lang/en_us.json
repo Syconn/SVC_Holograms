@@ -1,5 +1,10 @@
 {
   "block.svc.holo_projector": "Holographic Communicator",
 
+  "key.svc.settings": "Edit SVC Hologram Settings",
+  "key.categories.svc": "SVC Hologram",
+
+  "svc.midnightconfig.title": "SVC Hologram Settings",
+
   "itemGroup.svc.svc": "SVC Holograms"
 }

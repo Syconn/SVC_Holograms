@@ -102,16 +102,46 @@ public class ResourceUtil {
         return resourceLocation;
     }
 
-    public static void modifyTexture(DynamicTexture texture, TriFunction<Integer, Integer, Integer, Integer> function) {
-        var image = texture.getPixels();
-        if (image != null) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                for (int y = 0; y < image.getHeight(); y++) {
-                    image.setPixelRGBA(x, y, function.apply(x, y, image.getPixelRGBA(x, y)));
-                }
+//    public static void modifyTexture(DynamicTexture texture, TriFunction<Integer, Integer, Integer, Integer> function) {
+//        var image = texture.getPixels();
+//        if (image != null) {
+//            for (int x = 0; x < image.getWidth(); x++) {
+//                for (int y = 0; y < image.getHeight(); y++) {
+//                    image.setPixelRGBA(x, y, function.apply(x, y, image.getPixelRGBA(x, y)));
+//                }
+//            }
+//            texture.upload();
+//        }
+//    }
+
+    public static void modifyTexture(DynamicTexture texture, PositionalPixelFunction function) {
+        NativeImage image = texture.getPixels();
+        if (image == null) return;
+
+        int w = image.getWidth();
+//        int h = image.getHeight();
+        int[] pixels = image.makePixelArray();
+
+        for (int i = 0; i < pixels.length; i++) {
+            int in = pixels[i];
+            if ((in >>> 24) == 0) continue;
+
+            int x = i % w;
+            int y = i / w;
+            int out = function.apply(x, y, in);
+
+            if (out != in) {
+                pixels[i] = out;
+                image.setPixelRGBA(x, y, out);
             }
-            texture.upload();
         }
+
+        texture.upload();
+    }
+
+    @FunctionalInterface
+    public interface PositionalPixelFunction {
+        int apply(int x, int y, int argb);
     }
 
     public static void registerSkin(String id, NativeImage skin) {

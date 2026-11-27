@@ -11,3 +11,5 @@ Changelog
 - Update Tracker
 - Updated Call menu so cleaner for own user calls
 - Essentials Crash Fix
+- Configuration Options
+- New Menu keybinding

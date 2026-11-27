@@ -1,6 +1,7 @@
 package mod.syconn.svc.client.sounds;
 
 import mod.syconn.svc.blockentity.HoloProjectorBlockEntity;
+import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.core.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -34,6 +35,8 @@ public class BlockHoloProjectorSoundInstance extends AbstractTickableSoundInstan
 
     @Override
     public void tick() {
+        if (!SVCConfig.staticHologramSoundsOn) this.volume = 0f;
+        else this.volume = 0.7F;
         if (!activeCheck.get()) this.stop();
 
         var level = Minecraft.getInstance().level;

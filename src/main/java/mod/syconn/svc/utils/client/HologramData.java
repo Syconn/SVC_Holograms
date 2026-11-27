@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.client.ClientRenderSystem;
 import mod.syconn.svc.client.SVCClient;
 import mod.syconn.svc.client.render.entity.HologramRenderer;
+import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.AnimationUtil;
 import mod.syconn.svc.utils.generic.ColorUtil;
@@ -59,10 +60,6 @@ public class HologramData {
         this.currentPosition = currentPosition;
         this.previousPosition = currentPosition;
         ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), info.getSkinLocation(), skin));
-    }
-
-    public HologramData(UUID uuid, UUID uniqueID) {
-        this(uuid, uniqueID, new Vec3(0, 0, 0));
     }
 
     public HologramData(String name, UUID uniqueID) {
@@ -138,8 +135,9 @@ public class HologramData {
     private int getPixelColor(int x, int y, int rgba) {
         if (FastColor.ARGB32.alpha(rgba) == 0) return rgba;
         final var time = SVCClient.getTickDelta() + (player != null ? player.tickCount : 0);
-        int finalAlpha = scanBar(y) ? 255 : Mth.clamp((int)(160.0f * (0.75f + 0.20f * Mth.sin(time * 0.25f) + 0.05f * Mth.sin(time * 1.37f))), 0, 255);
-        return FastColor.ABGR32.color(finalAlpha, scanBar(y) ? ColorUtil.packArgb(192, 192, 192, 100) : ColorUtil.hologramColor(rgba));
+        final var pixelColor = SVCConfig.tintHologram ? ColorUtil.hologramColor(rgba) : rgba;
+        final var finalAlpha = scanBar(y) || !SVCConfig.showHolographicEffect ? 255 : Mth.clamp((int)(160.0f * (0.75f + 0.20f * Mth.sin(time * 0.25f) + 0.05f * Mth.sin(time * 1.37f))), 0, 255);
+        return FastColor.ABGR32.color(finalAlpha, scanBar(y) ? ColorUtil.packArgb(192, 192, 192, 100) : pixelColor);
     }
 
     public float getAnimationScale(float partialTicks) {
@@ -194,7 +192,8 @@ public class HologramData {
     }
 
     public boolean shouldRender() {
-        return Constants.RANDOM.nextInt(30) != 0 && this.player != null && textureLoaded;
+        if (!(this.player != null && textureLoaded)) return false;
+        return !SVCConfig.flickeringHologram || Constants.RANDOM.nextInt(30) != 0;
     }
 
     public boolean activeRender() {

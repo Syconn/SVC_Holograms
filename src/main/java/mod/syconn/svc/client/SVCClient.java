@@ -4,7 +4,9 @@ import dev.architectury.event.events.client.ClientLifecycleEvent;
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import eu.midnightdust.lib.config.MidnightConfig;
 import mod.syconn.svc.client.render.blockentity.HoloProjectorBlockEntityRenderer;
 import mod.syconn.svc.client.render.item.HoloProjectorItemRenderer;
 import mod.syconn.svc.client.sounds.ItemHoloProjectorSoundInstance;
@@ -16,20 +18,25 @@ import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
 import mod.syconn.svc.utils.item.HologramTag;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 
 public class SVCClient {
 
     private static final Map<UUID, ItemHoloProjectorSoundInstance> SOUNDS = new HashMap<>();
+    private static final KeyMapping SETTINGS = new KeyMapping("key." + Constants.MOD + ".settings", GLFW.GLFW_KEY_Y,"key.categories." + Constants.MOD);
 
     public static void init() {
+        KeyMappingRegistry.register(SETTINGS);
+
         IModifiedItemRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
         IModifiedPoseRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
 
@@ -47,6 +54,8 @@ public class SVCClient {
     }
 
     private static void playerTickEvent(Minecraft minecraft) {
+        if (SETTINGS.consumeClick()) minecraft.setScreen(MidnightConfig.getScreen(minecraft.screen, Constants.MOD));
+
         ClientRenderSystem.get().tick();
 
         var level = minecraft.level;

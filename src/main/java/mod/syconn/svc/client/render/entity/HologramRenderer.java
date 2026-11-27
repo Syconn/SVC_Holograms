@@ -34,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 @OnlyIn(Dist.CLIENT)
 public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -178,13 +180,11 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             if (k > 1.0F) k = 1.0F;
         }
 
-//        System.out.println(k);
-
         this.model.prepareMobModel(player, l, k, partialTicks);
         this.model.setupAnim(player, l, k, ix, h, j);
         var minecraft = Minecraft.getInstance();
         var bl = this.isBodyVisible(player);
-        var bl2 = !bl && !player.isInvisibleTo(minecraft.player);
+        var bl2 = !bl && !player.isInvisibleTo(Objects.requireNonNull(minecraft.player));
         var bl3 = minecraft.shouldEntityAppearGlowing(player);
         var renderType = this.getRenderType(player, bl, bl2, bl3);
 
@@ -202,15 +202,13 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
         return entity.isCrouching() ? new Vec3(0.0, -0.125, 0.0) : super.getRenderOffset(entity, partialTicks);
     }
 
-    protected void setupRotations(AbstractClientPlayer entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(AbstractClientPlayer entityLiving, @NotNull PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = entityLiving.getSwimAmount(partialTicks);
         if (entityLiving.isFallFlying()) {
             super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
             float g = entityLiving.getFallFlyingTicks() + partialTicks;
             float h = Mth.clamp(g * g / 100.0F, 0.0F, 1.0F);
-            if (!entityLiving.isAutoSpinAttack()) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
-            }
+            if (!entityLiving.isAutoSpinAttack()) poseStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
 
             Vec3 vec3 = entityLiving.getViewVector(partialTicks);
             Vec3 vec32 = entityLiving.getDeltaMovementLerped(partialTicks);
@@ -226,12 +224,8 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             float gx = entityLiving.isInWater() ? -90.0F - entityLiving.getXRot() : -90.0F;
             float hx = Mth.lerp(f, 0.0F, gx);
             poseStack.mulPose(Axis.XP.rotationDegrees(hx));
-            if (entityLiving.isVisuallySwimming()) {
-                poseStack.translate(0.0F, -1.0F, 0.3F);
-            }
-        } else {
-            super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        }
+            if (entityLiving.isVisuallySwimming()) poseStack.translate(0.0F, -1.0F, 0.3F);
+        } else super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
     }
 
     @Override

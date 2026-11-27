@@ -15,7 +15,8 @@ modSettings {
 
     variableReplacements = mapOf(
         "arch" to mod.prop("arch", "*"),
-        "midnight" to mod.prop("midnight", "*")
+        "midnight" to mod.prop("midnight", "*"),
+        "vc" to mod.prop("vc", "*")
     )
 }
 
