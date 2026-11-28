@@ -13,3 +13,4 @@ Changelog
 - Essentials Crash Fix
 - Configuration Options
 - New Menu keybinding
+- Optimized Effect Rendering
