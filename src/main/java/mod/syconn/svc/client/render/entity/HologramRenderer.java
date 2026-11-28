@@ -1,10 +1,14 @@
 package mod.syconn.svc.client.render.entity;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.architectury.utils.GameInstance;
 import mod.syconn.svc.client.model.HologramModel;
+import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.client.HologramData;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
@@ -33,6 +37,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 import java.util.Objects;
 
@@ -64,7 +69,7 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
-        data.tick();
+        this.data.tick();
 
         if (this.data.shouldRender()) {
             var player = this.data.getPlayer();
@@ -73,17 +78,51 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             poseStack.scale(scale, scale, scale);
             this.setModelProperties(player);
             this.render(player, partialTicks, poseStack, buffer, packedLight);
+
+            if (SVCConfig.showScanLines) {
+                drawScanBar(poseStack, buffer, player, data.getScanBar1Frac());
+                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 1f/3f) % 1f);
+                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 2f/3f) % 1f);
+            }
+
             poseStack.popPose();
         }
     }
 
-    @Override
-    protected @Nullable RenderType getRenderType(AbstractClientPlayer livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
-        return RenderType.entityTranslucent(this.data.getSkin() == null ? DefaultPlayerSkin.getDefaultSkin() : this.data.getSkin());
+    private void drawScanBar(PoseStack poseStack, MultiBufferSource buffer, Player player, float yFrac) {
+        float modelHeight = player.getBbHeight() + 0.15f, barThickness = 0.01f, depthZ = 0.145f, y = yFrac * modelHeight;
+        int r = 180, g = 220, b = 255, a = 160;
+        var matrix = poseStack.last().pose();
+        var vb = buffer.getBuffer(RenderType.lightning());
+
+        float sx, sz = (y <= 1.45f) ? depthZ : 0.25f;
+        if (y >= 0.75f && y <= 1.45f) sx = 0.5f;
+        else sx = 0.25f;
+
+        quad(vb, matrix, -sx, y + barThickness, -sz,  sx, y + barThickness, -sz,  sx, y, -sz, -sx, y, -sz, r, g, b, a); // front
+        quad(vb, matrix, -sx, y, -sz,  sx, y, -sz,  sx, y + barThickness, -sz, -sx, y + barThickness, -sz, r, g, b, a);
+        quad(vb, matrix, -sx, y,  sz,  sx, y,  sz,  sx, y + barThickness,  sz, -sx, y + barThickness,  sz, r, g, b, a); // back
+        quad(vb, matrix, -sx, y + barThickness,  sz,  sx, y + barThickness,  sz,  sx, y,  sz, -sx, y,  sz, r, g, b, a);
+        quad(vb, matrix, -sx, y + barThickness,  sz, -sx, y + barThickness, -sz, -sx, y, -sz, -sx, y,  sz, r, g, b, a); // left
+        quad(vb, matrix, -sx, y,  sz, -sx, y, -sz, -sx, y + barThickness, -sz, -sx, y + barThickness,  sz, r, g, b, a);
+        quad(vb, matrix,  sx, y, -sz,  sx, y + barThickness, -sz,  sx, y + barThickness,  sz,  sx, y,  sz, r, g, b, a); // right
+        quad(vb, matrix,  sx, y,  sz,  sx, y + barThickness,  sz,  sx, y + barThickness, -sz,  sx, y, -sz, r, g, b, a);
+    }
+
+    private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
+        vb.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x4, y4, z4).color(r, g, b, a).endVertex();
     }
 
     @Override
-    protected void renderNameTag(AbstractClientPlayer entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) { }
+    protected @Nullable RenderType getRenderType(@NotNull AbstractClientPlayer livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
+        return RenderType.entityTranslucentCull(this.data.getSkin() == null ? DefaultPlayerSkin.getDefaultSkin() : this.data.getSkin());
+    }
+
+    @Override
+    protected void renderNameTag(@NotNull AbstractClientPlayer entity, @NotNull Component displayName, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) { }
 
     private void setModelProperties(AbstractClientPlayer clientPlayer) {
         PlayerModel<AbstractClientPlayer> playerModel = this.getModel();
@@ -190,8 +229,8 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
 
         if (renderType != null) {
             var vertexConsumer = buffer.getBuffer(renderType);
-            int m = getOverlayCoords(player, this.getWhiteOverlayProgress(player, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, m, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            var m = getOverlayCoords(player, this.getWhiteOverlayProgress(player, partialTicks));
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, m, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : this.data.getAlphaPulse(partialTicks));
         }
 
         if (!player.isSpectator()) for (var renderLayer : this.layers) renderLayer.render(poseStack, buffer, packedLight, player, l, k, partialTicks, ix, h, j);

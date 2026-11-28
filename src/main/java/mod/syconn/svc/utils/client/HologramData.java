@@ -3,7 +3,6 @@ package mod.syconn.svc.utils.client;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.client.ClientRenderSystem;
-import mod.syconn.svc.client.SVCClient;
 import mod.syconn.svc.client.render.entity.HologramRenderer;
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.Constants;
@@ -18,7 +17,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -39,17 +37,14 @@ public class HologramData {
     private GameProfile profile;
     private HologramRenderer renderer;
     private ResourceLocation skin;
-    private ResourceLocation skinPath;
     private Vec3 currentPosition;
     private Vec3 previousPosition;
     private Runnable endCall = null;
     private boolean staticRender = false;
     private boolean textureLoaded = false;
-    private int tickWait = 0;
     private int transition;
     private int scanBarTicks = 0;
-    private int scanBar1 = 0;
-    private int scanBar2 = 16;
+    private float scanBar1 = 0;
 
     public HologramData(UUID uuid, UUID uniqueID, Vec3 currentPosition) {
         final var info = getInfo(uuid);
@@ -59,7 +54,7 @@ public class HologramData {
         this.activeRender = true;
         this.currentPosition = currentPosition;
         this.previousPosition = currentPosition;
-        ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), info.getSkinLocation(), skin));
+        ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
     }
 
     public HologramData(String name, UUID uniqueID) {
@@ -77,7 +72,7 @@ public class HologramData {
         this.profile = new GameProfile(Util.NIL_UUID, name);
         this.transition = TRANSITION_TICKS;
         this.activeRender = true;
-        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, location) -> ResourceUtil.loadSkin(location).ifPresent(skin -> loadSkinAsync(profile, slim, location, skin)));
+        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, location) -> ResourceUtil.loadSkin(location).ifPresent(skin -> loadSkinAsync(profile, slim, skin)));
         return this;
     }
 
@@ -85,13 +80,15 @@ public class HologramData {
         return Objects.requireNonNull(Minecraft.getInstance().player).connection.getPlayerInfo(uuid);
     }
 
-    private void loadSkinAsync(GameProfile profile, boolean slim, ResourceLocation skinPath, NativeImage image) {
+    private void loadSkinAsync(GameProfile profile, boolean slim, NativeImage image) {
         this.profile = profile;
-        this.skinPath = skinPath;
         this.player = Minecraft.getInstance().level == null ? null : new AbstractClientPlayer(Minecraft.getInstance().level, profile) {};
         this.renderer = new HologramRenderer(this, slim);
         final var texture = new DynamicTexture(image);
-        ResourceUtil.modifyTexture(texture, this::getPixelColor);
+        ResourceUtil.modifyTexture(texture, (x, y, rgba) -> {
+            if (FastColor.ARGB32.alpha(rgba) == 0) return rgba;
+            return FastColor.ABGR32.color(255, SVCConfig.tintHologram ? ColorUtil.hologramColor(rgba) : rgba);
+        });
         this.skin = ResourceUtil.registerOrGet(profile.getName() + uniqueID, texture);
         this.textureLoaded = true;
     }
@@ -105,39 +102,29 @@ public class HologramData {
 
     public void tick() {
         if (!this.activeRender() || !this.textureLoaded) return;
-
-        tickWait++;
-        if (tickWait < 4) return;
-        tickWait = 0;
-
         if (this.transition > 0) this.transition--;
         if (this.transition < 0) this.transition++;
 
         this.scanBarTicks++;
         if (this.scanBarTicks >= 2) {
+            if (this.scanBar1 >= this.textureHeight) this.scanBar1 = 0;
+            this.scanBar1 += 0.5f;
             this.scanBarTicks = 0;
-            final var texture = ResourceUtil.loadSkin(this.skinPath).map(DynamicTexture::new);
-            if (texture.isPresent()) {
-                if (this.scanBar1 >= this.textureHeight) this.scanBar1 = 0;
-                if (this.scanBar2 >= this.textureHeight) this.scanBar2 = 0;
-                ResourceUtil.modifyTexture(texture.get(), this::getPixelColor);
-                this.skin = ResourceUtil.registerOrGet(profile.getName() + uniqueID, texture.get());
-                this.scanBar1++;
-                this.scanBar2++;
-            }
         }
+    }
+
+    public float getScanBar1Frac() {
+        return scanBar1 / textureHeight;
+    }
+
+    public float getAlphaPulse(float partialTicks) {
+        if (!SVCConfig.showHolographicEffect) return 1f;
+        float time = partialTicks + (player != null ? player.tickCount : 0);
+        return Mth.clamp(200f / 250f * (0.75f + 0.40f * Mth.sin(time * 0.25f) + 0.05f * Mth.sin(time * 1.37f)), 0f, 1f);
     }
 
     public boolean isStaticRender() {
         return staticRender;
-    }
-
-    private int getPixelColor(int x, int y, int rgba) {
-        if (FastColor.ARGB32.alpha(rgba) == 0) return rgba;
-        final var time = SVCClient.getTickDelta() + (player != null ? player.tickCount : 0);
-        final var pixelColor = SVCConfig.tintHologram ? ColorUtil.hologramColor(rgba) : rgba;
-        final var finalAlpha = scanBar(y) || !SVCConfig.showHolographicEffect ? 255 : Mth.clamp((int)(160.0f * (0.75f + 0.20f * Mth.sin(time * 0.25f) + 0.05f * Mth.sin(time * 1.37f))), 0, 255);
-        return FastColor.ABGR32.color(finalAlpha, scanBar(y) ? ColorUtil.packArgb(192, 192, 192, 100) : pixelColor);
     }
 
     public float getAnimationScale(float partialTicks) {
@@ -177,10 +164,6 @@ public class HologramData {
 
     public Vec3 getInterpolatedPosition() {
         return previousPosition == null ? new Vec3(0, 0, 0) : previousPosition.lerp(currentPosition, Math.min(1.0, (System.currentTimeMillis() - lastUpdateTime) / 100.0));
-    }
-
-    private boolean scanBar(int y) {
-        return this.scanBar1 == y || MathUtil.wrap(this.scanBar1 - 32, this.textureHeight) == y || this.scanBar2 == y || MathUtil.wrap(this.scanBar2 - 32, this.textureHeight) == y;
     }
 
     public HologramData setActiveRender(boolean activeRender, Vec3 pos) {
