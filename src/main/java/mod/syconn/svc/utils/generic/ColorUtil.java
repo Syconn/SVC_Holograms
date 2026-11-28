@@ -11,13 +11,12 @@ public class ColorUtil {
         var srcR = FastColor.ABGR32.red(src);
         var srcG = FastColor.ABGR32.green(src);
         var srcB = FastColor.ABGR32.blue(src);
-
         var tintA = FastColor.ABGR32.alpha(tint);
-        if (tintA == 0) tintA = 255;
         var tintR = FastColor.ABGR32.red(tint);
         var tintG = FastColor.ABGR32.green(tint);
         var tintB = FastColor.ABGR32.blue(tint);
 
+        if (tintA == 0) tintA = 255;
         switch (tintMode) {
             case Multiply -> {
                 srcA = (srcA * tintA) / 255;
