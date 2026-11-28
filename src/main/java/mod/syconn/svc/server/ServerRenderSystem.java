@@ -2,15 +2,44 @@ package mod.syconn.svc.server;
 
 import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.client.RenderTargetPacket;
+import mod.syconn.svc.network.packets.client.TextureSyncPacket;
 import mod.syconn.svc.server.savedData.HologramNetwork;
+import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+
 public class ServerRenderSystem {
 
     private static ServerRenderSystem INSTANCE;
+
+    public static void sendServerTexturesToPlayer(ServerPlayer serverPlayer) {
+        var skins = ResourceUtil.getAllServerSkinPaths(serverPlayer.server);
+        skins.forEach(path -> sendTextureToPlayer(serverPlayer, path));
+    }
+
+    private static void sendTextureToPlayer(ServerPlayer target, Path file) {
+        if (!Files.exists(file)) return;
+        final var imageId = file.getFileName().toString();
+
+        try {
+            var bytes = Files.readAllBytes(file);
+            int chunkSize = 32000, totalChunks = (int) Math.ceil(bytes.length / (double) chunkSize);
+            for (int i = 0; i < totalChunks; i++) {
+                int start = i * chunkSize, end = Math.min(start + chunkSize, bytes.length);
+                var chunk = Arrays.copyOfRange(bytes, start, end);
+                Network.CHANNEL.sendToPlayer(target, new TextureSyncPacket(imageId, chunk, i, totalChunks));
+            }
+        } catch (IOException e) {
+            System.out.println("Failed to read texture for {" + imageId + "} " + e);
+        }
+    }
 
     private void sendPayload(@NotNull ServerPlayer player, @NotNull Entity target) {
         Network.CHANNEL.sendToPlayer(player, new RenderTargetPacket(target));
@@ -19,7 +48,7 @@ public class ServerRenderSystem {
     private void sendPayloads(MinecraftServer server) {
         var players = server.getPlayerList().getPlayers();
         var cache = HologramNetwork.get(server.overworld()).getRenderCache();
-        for (ServerPlayer player : players) {
+        for (var player : players) {
             for (var uuid : cache) {
                 if (uuid == null) continue;
                 var target = server.getPlayerList().getPlayer(uuid);

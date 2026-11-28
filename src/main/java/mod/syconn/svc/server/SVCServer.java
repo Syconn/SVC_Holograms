@@ -30,6 +30,7 @@ public class SVCServer {
     }
 
     private static void playerJoinedServer(ServerPlayer player) {
+        ServerRenderSystem.sendServerTexturesToPlayer(player);
         HologramNetwork.get(player.server.overworld()).playerJoinedServer();
         Network.CHANNEL.sendToPlayer(player, HoloProjectorDebugRenderer.playerJoinedServer(player));
     }

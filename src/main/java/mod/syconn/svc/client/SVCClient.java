@@ -11,6 +11,7 @@ import mod.syconn.svc.client.render.blockentity.HoloProjectorBlockEntityRenderer
 import mod.syconn.svc.client.render.item.HoloProjectorItemRenderer;
 import mod.syconn.svc.client.sounds.ItemHoloProjectorSoundInstance;
 import mod.syconn.svc.core.ModBlockEntities;
+import mod.syconn.svc.core.ModCommands;
 import mod.syconn.svc.core.ModSounds;
 import mod.syconn.svc.item.HoloProjectorItem;
 import mod.syconn.svc.mixin.client.MinecraftAccessor;
@@ -36,6 +37,7 @@ public class SVCClient {
 
     public static void init() {
         KeyMappingRegistry.register(SETTINGS);
+        ModCommands.clientRegister();
 
         IModifiedItemRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
         IModifiedPoseRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
@@ -59,7 +61,6 @@ public class SVCClient {
         ClientRenderSystem.get().tick();
 
         var level = minecraft.level;
-
         if (level == null) {
             SOUNDS.values().forEach(ItemHoloProjectorSoundInstance::forceStop);
             SOUNDS.clear();

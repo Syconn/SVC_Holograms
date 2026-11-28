@@ -3,22 +3,24 @@ package mod.syconn.svc.utils.generic;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.blaze3d.platform.NativeImage;
+import dev.architectury.platform.Platform;
 import dev.architectury.utils.GameInstance;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
-import org.apache.commons.lang3.function.TriFunction;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
@@ -26,6 +28,7 @@ import java.util.function.Consumer;
 public class ResourceUtil {
 
     private static final Map<String, ResourceLocation> TEXTURE_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, ResourceLocation> SERVER_TEXTURE_CACHE = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, NativeImage> SKIN_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, GameProfile> PROFILE_CACHE = new ConcurrentHashMap<>();
 
@@ -55,6 +58,10 @@ public class ResourceUtil {
 
     public static Collection<GameProfile> getPlayerProfiles() {
         return PROFILE_CACHE.values();
+    }
+
+    public static Collection<GameProfile> getServerProfiles() {
+        return SERVER_TEXTURE_CACHE.keySet().stream().map(id -> new GameProfile(UUID.randomUUID(), id)).toList();
     }
 
     public static Optional<NativeImage> loadSkin(ResourceLocation skinLocation) {
@@ -102,26 +109,23 @@ public class ResourceUtil {
         return resourceLocation;
     }
 
-//    public static void modifyTexture(DynamicTexture texture, TriFunction<Integer, Integer, Integer, Integer> function) {
-//        var image = texture.getPixels();
-//        if (image != null) {
-//            for (int x = 0; x < image.getWidth(); x++) {
-//                for (int y = 0; y < image.getHeight(); y++) {
-//                    image.setPixelRGBA(x, y, function.apply(x, y, image.getPixelRGBA(x, y)));
-//                }
-//            }
-//            texture.upload();
-//        }
-//    }
+    public static void registerServerTexture(String id, DynamicTexture texture) {
+        if (SERVER_TEXTURE_CACHE.containsKey(id.toLowerCase())) return;
+        var resourceLocation = GameInstance.getClient().getTextureManager().register(id.toLowerCase(), texture);
+        SERVER_TEXTURE_CACHE.put(id.toLowerCase(), resourceLocation);
+        if (!TEXTURE_CACHE.containsKey(id.toLowerCase())) TEXTURE_CACHE.put(id.toLowerCase(), resourceLocation);
+    }
+
+    public static Map<String, ResourceLocation> getServerTextures() {
+        return SERVER_TEXTURE_CACHE;
+    }
 
     public static void modifyTexture(DynamicTexture texture, PositionalPixelFunction function) {
         NativeImage image = texture.getPixels();
         if (image == null) return;
 
         int w = image.getWidth();
-//        int h = image.getHeight();
         int[] pixels = image.makePixelArray();
-
         for (int i = 0; i < pixels.length; i++) {
             int in = pixels[i];
             if ((in >>> 24) == 0) continue;
@@ -159,5 +163,33 @@ public class ResourceUtil {
             texture.upload();
         }
         return loaded;
+    }
+
+    public static Path getSkinPath(MinecraftServer server, String imageId) {
+        return server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins").resolve(imageId);
+    }
+
+    public static List<Path> getAllServerSkinPaths(MinecraftServer server) {
+        var configDir = server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins");
+
+        if (!Files.exists(configDir)) return Collections.emptyList();
+        try (var stream = Files.list(configDir)) {
+            return stream.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".png")).toList();
+        } catch (IOException e) {
+            System.out.println(e);
+            return Collections.emptyList();
+        }
+    }
+
+    public static void dumpTextureToDisk(NativeImage image, String filename) {
+        var debugDir = Platform.getGameFolder().resolve("svc/debug");
+        try {
+            Files.createDirectories(debugDir);
+            var out = debugDir.resolve(filename + ".png");
+            image.writeToFile(out);
+            System.out.println("Dumped texture to {" + out.toAbsolutePath() + "}");
+        } catch (IOException e) {
+            System.out.println("Failed to dump texture " + e);
+        }
     }
 }

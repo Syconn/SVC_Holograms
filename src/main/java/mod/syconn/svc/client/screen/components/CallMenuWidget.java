@@ -137,7 +137,10 @@ public class CallMenuWidget implements IWidgetComponent {
             } else if (this.page == HologramScreen.Page.JOIN_CALL) Network.CHANNEL.sendToServer(new RequestHologramPacket());
             else {
                 final var listedNames = new HashSet<>();
-                ResourceUtil.getPlayerProfiles().forEach(profile -> {
+                if (this.page == HologramScreen.Page.DISPLAY) ResourceUtil.getServerProfiles().forEach(profile -> {
+                    if (listedNames.add(profile.getName())) this.listedSearchedPlayer.add(MenuData.ofCreate(profile, isPlayerMe(profile)));
+                });
+                else ResourceUtil.getPlayerProfiles().forEach(profile -> {
                     if (listedNames.add(profile.getName())) this.listedSearchedPlayer.add(MenuData.ofCreate(profile, isPlayerMe(profile)));
                 });
                 var connection = this.minecraft.player.connection;
