@@ -2,12 +2,16 @@ package mod.syconn.svc.client.screen.components.buttons;
 
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.interfaces.IWidgetComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.awt.*;
 
 public class ToggleButton extends ExpandedButton implements IWidgetComponent {
 
@@ -17,7 +21,11 @@ public class ToggleButton extends ExpandedButton implements IWidgetComponent {
     private boolean locked;
 
     public ToggleButton(int x, int y, boolean active, Color color, OnPress handler) {
-        super(x, y, 22, 12, Component.empty(), handler);
+        this(x, y, active, color, Component.empty(), handler);
+    }
+
+    public ToggleButton(int x, int y, boolean active, Color color, Component component, OnPress handler) {
+        super(x, y, 22, 12, component, handler);
         this.active = active;
         this.color = color;
     }
@@ -25,8 +33,8 @@ public class ToggleButton extends ExpandedButton implements IWidgetComponent {
     @Override
     public void onClick(double mouseX, double mouseY) {
         if (!locked) {
-            super.onClick(mouseX, mouseY);
             this.active = !active;
+            this.onPress();
         }
     }
 
@@ -35,6 +43,9 @@ public class ToggleButton extends ExpandedButton implements IWidgetComponent {
         var u = isHovered ? 40 : 62;
         var v = !this.active ? 38 : this.color == Color.GREEN ? 50 : 62;
         guiGraphics.blit(WIDGETS, getX(), getY(), u, v, this.width, this.height);
+
+        if (!this.getMessage().equals(Component.empty()) && this.isHovered())
+            guiGraphics.renderTooltip(Minecraft.getInstance().font, this.getMessage(), mouseX, mouseY);
     }
 
     public void setLocked(boolean locked) {

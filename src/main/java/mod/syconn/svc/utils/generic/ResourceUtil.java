@@ -60,13 +60,15 @@ public class ResourceUtil {
         return PROFILE_CACHE.values();
     }
 
-    public static Collection<GameProfile> getServerProfiles() {
-        return SERVER_TEXTURE_CACHE.keySet().stream().map(id -> new GameProfile(UUID.randomUUID(), id)).toList();
-    }
-
     public static Optional<NativeImage> loadSkin(ResourceLocation skinLocation) {
         if (SKIN_CACHE.containsKey(skinLocation)) return Optional.of(SKIN_CACHE.get(skinLocation).mappedCopy(p -> p));
         if (GameInstance.getClient().getResourceManager().getResource(skinLocation).isPresent()) return loadResource(skinLocation);
+        return getTextureImage(skinLocation);
+    }
+
+    private static Optional<NativeImage> getTextureImage(ResourceLocation location) {
+        var abstractTexture = GameInstance.getClient().getTextureManager().getTexture(location);
+        if (abstractTexture instanceof DynamicTexture dynamicTexture) return Optional.ofNullable(dynamicTexture.getPixels());
         return Optional.empty();
     }
 
@@ -85,7 +87,9 @@ public class ResourceUtil {
         name = name.toLowerCase();
         var profile = PROFILE_CACHE.get(name);
         if (profile != null) loadFromProfile(profile, getter);
-        loadGameProfile(name, resolvedProfile -> loadFromProfile(resolvedProfile, getter));
+        else if (SERVER_TEXTURE_CACHE.containsKey(name)) {
+            getter.accept(new GameProfile(Util.NIL_UUID, name), true, SERVER_TEXTURE_CACHE.get(name)); // TODO Encode Slim Model?
+        } else loadGameProfile(name, resolvedProfile -> loadFromProfile(resolvedProfile, getter));
     }
 
     public static void loadFromProfile(GameProfile profile, TriConsumer<GameProfile, Boolean, ResourceLocation> getter) {

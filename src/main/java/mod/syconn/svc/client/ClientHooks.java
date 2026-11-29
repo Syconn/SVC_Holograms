@@ -7,7 +7,6 @@ import mod.syconn.svc.network.packets.server.TextureUploadPacket;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.server.permission.PermissionAPI;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
