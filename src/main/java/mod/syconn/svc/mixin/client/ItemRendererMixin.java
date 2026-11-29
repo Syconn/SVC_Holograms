@@ -24,8 +24,8 @@ public abstract class ItemRendererMixin {
     @Inject(method = "renderStatic(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;III)V", at = @At("HEAD"), cancellable = true)
     public void renderItem(LivingEntity entity, ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, Level level, int combinedLight, int combinedOverlay, int seed, CallbackInfo ci) {
         if (!itemStack.isEmpty()) {
-            final BakedModel bakedModel = this.getModel(itemStack, level, entity, seed);
-            final IModifiedItemRenderer itemRenderer = IModifiedItemRenderer.INSTANCES.get(itemStack.getItem().getClass());
+            final var bakedModel = this.getModel(itemStack, level, entity, seed);
+            final var itemRenderer = IModifiedItemRenderer.INSTANCES.get(itemStack.getItem().getClass());
             if (itemRenderer != null && itemRenderer.render(entity, null, itemStack, displayContext, leftHand, poseStack, buffer, combinedLight, combinedOverlay, bakedModel)) ci.cancel();
         }
     }

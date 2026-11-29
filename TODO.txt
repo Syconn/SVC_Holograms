@@ -14,3 +14,9 @@ Changelog
 - Configuration Options
 - New Menu keybinding
 - Optimized Effect Rendering
+- Added Server Texture Screen
+- Server Texture Locations, /serverconfig/svc/skins, svc/skins
+- Commands to upload textures /svc
+- Holograms now glow on render
+- Fixed Bug Rendering Hologram in Players back
+- Improved Tint Rendering

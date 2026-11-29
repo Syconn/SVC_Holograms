@@ -35,7 +35,7 @@ public class SVCConfig extends MidnightConfig {
 
     @Entry(category = SVC, isColor = true, name = "Holographic Tint Coloring")
     @Condition(requiredOption = "tintHologram")
-    public static String holographicColoring = String.format("#%08X", FastColor.ARGB32.color(255, 0, 148, 255));
+    public static String holographicColoring = String.format("#%06X", FastColor.ARGB32.color(255, 0, 148, 255) & 0xFFFFFF);
 
     // Server
     @Server

@@ -45,6 +45,7 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
     private void renderDirect(ItemStack stack, ItemDisplayContext renderMode, PoseStack poseStack, MultiBufferSource bufferSource) {
         var tag = HologramTag.getOrCreate(stack);
         var hologramData = getHologramData(tag);
+        if (spin > 360) spin = 0;
         if (!tag.getSoloRender().isEmpty()) this.spin += 0.25f;
 
         if (hologramData.activeRender() || !hologramData.isTextureLoaded()) {
@@ -76,6 +77,8 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
 
         if (model instanceof HologramModel) return;
         if (mc.player == entity && mc.options.getCameraType().isFirstPerson()) return;
-//        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null) ModelUtil.smartLerpArmsRadians(entity, hand, model, 1, 0, 0, 0, MathUtil.toRadians(-145), 0, 0);
+        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null)
+//            ModelUtil.smartLerpArmsRadians(entity, hand, model, 1, 0, 0, 0, MathUtil.toRadians(-145), 0, 0);
+            ModelUtil.moveHoldingArm(entity, hand, model, 1, MathUtil.toRadians(-145), 0, 0);
     }
 }

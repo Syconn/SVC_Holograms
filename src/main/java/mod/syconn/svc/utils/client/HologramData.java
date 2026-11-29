@@ -7,8 +7,6 @@ import mod.syconn.svc.client.render.entity.HologramRenderer;
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.AnimationUtil;
-import mod.syconn.svc.utils.generic.ColorUtil;
-import mod.syconn.svc.utils.generic.MathUtil;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -18,7 +16,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,7 +23,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
-public class HologramData { // Todo Handle tinting controls with loading screens
+public class HologramData {
 
     public static final byte TRANSITION_TICKS = 16;
     private final int textureHeight = 64;
@@ -37,13 +34,11 @@ public class HologramData { // Todo Handle tinting controls with loading screens
     private GameProfile profile;
     private HologramRenderer renderer;
     private ResourceLocation skin;
-    private ResourceLocation skinPath;
     private Vec3 currentPosition;
     private Vec3 previousPosition;
     private Runnable endCall = null;
     private boolean staticRender = false;
     private boolean textureLoaded = false;
-    private boolean lastTintState = SVCConfig.tintHologram;
     private int transition;
     private int scanBarTicks = 0;
     private float scanBar1 = 0;
@@ -56,7 +51,7 @@ public class HologramData { // Todo Handle tinting controls with loading screens
         this.activeRender = true;
         this.currentPosition = currentPosition;
         this.previousPosition = currentPosition;
-        ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), info.getSkinLocation(), skin));
+        ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
     }
 
     public HologramData(String name, UUID uniqueID) {
@@ -74,7 +69,7 @@ public class HologramData { // Todo Handle tinting controls with loading screens
         this.profile = new GameProfile(Util.NIL_UUID, name);
         this.transition = TRANSITION_TICKS;
         this.activeRender = true;
-        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, location) -> ResourceUtil.loadSkin(location).ifPresent(skin -> loadSkinAsync(profile, slim, location, skin)));
+        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, location) -> ResourceUtil.loadSkin(location).ifPresent(skin -> loadSkinAsync(profile, slim, skin)));
         return this;
     }
 
@@ -82,17 +77,11 @@ public class HologramData { // Todo Handle tinting controls with loading screens
         return Objects.requireNonNull(Minecraft.getInstance().player).connection.getPlayerInfo(uuid);
     }
 
-    private void loadSkinAsync(GameProfile profile, boolean slim, ResourceLocation skinPath, NativeImage image) {
+    private void loadSkinAsync(GameProfile profile, boolean slim, NativeImage image) {
         this.profile = profile;
-        this.skinPath = skinPath;
         this.player = Minecraft.getInstance().level == null ? null : new AbstractClientPlayer(Minecraft.getInstance().level, profile) {};
         this.renderer = new HologramRenderer(this, slim);
-        final var texture = new DynamicTexture(image);
-        ResourceUtil.modifyTexture(texture, (x, y, rgba) -> {
-            if (FastColor.ARGB32.alpha(rgba) == 0) return rgba;
-            return FastColor.ABGR32.color(255, SVCConfig.tintHologram ? ColorUtil.hologramColor(rgba) : rgba);
-        });
-        this.skin = ResourceUtil.registerOrGet(profile.getName() + uniqueID, texture);
+        this.skin = ResourceUtil.registerOrGet(profile.getName() + uniqueID,  new DynamicTexture(image));
         this.textureLoaded = true;
     }
 
@@ -101,7 +90,6 @@ public class HologramData { // Todo Handle tinting controls with loading screens
         this.renderer = null;
         this.profile = null;
         this.skin = null;
-        this.skinPath = null;
     }
 
     public void tick() {
@@ -109,29 +97,12 @@ public class HologramData { // Todo Handle tinting controls with loading screens
         if (this.transition > 0) this.transition--;
         if (this.transition < 0) this.transition++;
 
-        if (SVCConfig.tintHologram != lastTintState) {
-            lastTintState = SVCConfig.tintHologram;
-            retintTexture();
-        }
-
         this.scanBarTicks++;
         if (this.scanBarTicks >= 2) {
             if (this.scanBar1 >= this.textureHeight) this.scanBar1 = 0;
             this.scanBar1 += 0.5f;
             this.scanBarTicks = 0;
         }
-    }
-
-    private void retintTexture() {
-        ResourceUtil.loadSkin(this.skinPath).ifPresent(image -> {
-            final var texture = new DynamicTexture(image);
-            ResourceUtil.modifyTexture(texture, (x, y, rgba) -> {
-                if (FastColor.ARGB32.alpha(rgba) == 0) return rgba;
-                int colored = SVCConfig.tintHologram ? ColorUtil.hologramColor(rgba) : rgba;
-                return FastColor.ABGR32.color(255, colored);
-            });
-            this.skin = ResourceUtil.registerOrGet(profile.getName() + uniqueID, texture);
-        });
     }
 
     public float getScanBar1Frac() {

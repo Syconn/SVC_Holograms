@@ -12,27 +12,13 @@ import net.minecraft.world.item.ItemDisplayContext;
 
 public class ModelUtil {
 
-    public static <T extends LivingEntity> void smartLerpArmsRadians(T entity, InteractionHand mainHand, HumanoidModel<?> model, float delta, float leftPitch, float leftYaw, float leftRoll, float rightPitch, float rightYaw, float rightRoll) {
-        var leftArm = model.leftArm;
-        var rightArm = model.rightArm;
-
-        if ((entity.getMainArm() == HumanoidArm.LEFT) ^ (mainHand == InteractionHand.OFF_HAND)) {
-            rightYaw = -rightYaw;
-            rightRoll = -rightRoll;
-            rightArm = model.leftArm;
-
-            leftYaw = -leftYaw;
-            leftRoll = -leftRoll;
-            leftArm = model.rightArm;
-        }
-
-        rightArm.xRot = Mth.lerp(delta, rightArm.xRot, rightPitch);
-        rightArm.yRot = Mth.lerp(delta, rightArm.yRot, rightYaw);
-        rightArm.zRot = Mth.lerp(delta, rightArm.zRot, rightRoll);
-
-        leftArm.xRot = Mth.lerp(delta, leftArm.xRot, leftPitch);
-        leftArm.yRot = Mth.lerp(delta, leftArm.yRot, leftYaw);
-        leftArm.zRot = Mth.lerp(delta, leftArm.zRot, leftRoll);
+    public static <T extends LivingEntity> void moveHoldingArm(T entity, InteractionHand hand, HumanoidModel<?> model, float delta, float pitch, float yaw, float roll) {
+        boolean leftArm = entity.getMainArm() == HumanoidArm.LEFT, mainHand = hand == InteractionHand.MAIN_HAND, holdingLeft = mainHand == leftArm;
+        float finalYaw = holdingLeft ? -yaw : yaw, finalRoll = holdingLeft ? -roll : roll;
+        var arm = holdingLeft ? model.leftArm : model.rightArm;
+        arm.xRot = Mth.lerp(delta, arm.xRot, pitch);
+        arm.yRot = Mth.lerp(delta, arm.yRot, finalYaw);
+        arm.zRot = Mth.lerp(delta, arm.zRot, finalRoll);
     }
 
     public static void renderHoloQuadAlpha(VertexConsumer consumer, PoseStack.Pose pose, BakedQuad quad, float red, float green, float blue, float alpha, int light, int overlay, float time) {

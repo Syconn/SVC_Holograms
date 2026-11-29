@@ -51,7 +51,7 @@ public class RenderUtil {
     }
 
     public static void renderStaticHolographicItem(PoseStack poseStack, LivingEntity entity, HumanoidModel<? extends LivingEntity> model, HumanoidArm arm, ItemStack stack, ItemDisplayContext context, BakedModel bakedModel, MultiBufferSource buffer, int packedLight, float time) {
-        final IModifiedItemRenderer itemRenderer = IModifiedItemRenderer.INSTANCES.get(stack.getItem().getClass());
+        final var itemRenderer = IModifiedItemRenderer.INSTANCES.get(stack.getItem().getClass());
         poseStack.pushPose();
         model.translateToHand(arm, poseStack);
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));

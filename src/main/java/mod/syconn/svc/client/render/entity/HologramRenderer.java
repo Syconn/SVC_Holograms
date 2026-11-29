@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.entity.layers.*;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
@@ -44,6 +44,8 @@ import java.util.Objects;
 public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private static final Minecraft mc = GameInstance.getClient();
+    private static float tintR = 1f, tintG = 1f, tintB = 1f;
+    private static String lastTintState = "";
     private final HologramData data;
 
     private HologramRenderer(EntityRendererProvider.Context context, HologramData data, boolean useSlimModel) {
@@ -67,10 +69,36 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
                 data, useSlimModel);
     }
 
+    private static int getHolographicColorArgb() {
+        var hex = SVCConfig.holographicColoring;
+        if (hex == null || hex.isBlank()) return FastColor.ARGB32.color(255, 0, 148, 255);
+
+        var cleaned = hex.replace("#", "").trim();
+        if (cleaned.length() != 6 && cleaned.length() != 8) return FastColor.ARGB32.color(255, 0, 148, 255);
+
+        try {
+            long parsed = Long.parseLong(cleaned, 16);
+            if (cleaned.length() == 6) return (int) (0xFF000000L | parsed);
+            return (int) parsed;
+        } catch (NumberFormatException e) {
+            return FastColor.ARGB32.color(255, 0, 148, 255);
+        }
+    }
+
+    private static void refreshTintMultipliers() {
+        var argb = getHolographicColorArgb();
+        tintR = FastColor.ARGB32.red(argb) / 255f; tintG = FastColor.ARGB32.green(argb) / 255f; tintB = FastColor.ARGB32.blue(argb) / 255f;
+    }
+
     public void render(PoseStack poseStack, MultiBufferSource buffer, float partialTicks, int packedLight) {
         this.data.tick();
 
         if (this.data.shouldRender()) {
+            if (!Objects.equals(SVCConfig.holographicColoring, lastTintState)) {
+                lastTintState = SVCConfig.holographicColoring;
+                refreshTintMultipliers();
+            }
+
             var player = this.data.getPlayer();
             poseStack.pushPose();
             var scale = this.data.getAnimationScale(partialTicks);
@@ -89,15 +117,13 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     }
 
     private void drawScanBar(PoseStack poseStack, MultiBufferSource buffer, Player player, float yFrac) {
-        float modelHeight = player.getBbHeight() + 0.15f, barThickness = 0.01f, depthZ = 0.145f, y = yFrac * modelHeight;
+        float modelHeight = player.getBbHeight() + 0.15f, barThickness = 0.03f, depthZ = 0.145f, y = yFrac * modelHeight;
         int r = 180, g = 220, b = 255, a = 160;
         var matrix = poseStack.last().pose();
         var vb = buffer.getBuffer(RenderType.lightning());
 
         float sx, sz = (y <= 1.45f) ? depthZ : 0.25f;
-        if (y >= 0.75f && y <= 1.45f) sx = 0.5f;
-        else sx = 0.25f;
-
+        if (y >= 0.75f && y <= 1.45f) sx = 0.5f; else sx = 0.25f;
         quad(vb, matrix, -sx, y + barThickness, -sz,  sx, y + barThickness, -sz,  sx, y, -sz, -sx, y, -sz, r, g, b, a); // front
         quad(vb, matrix, -sx, y, -sz,  sx, y, -sz,  sx, y + barThickness, -sz, -sx, y + barThickness, -sz, r, g, b, a);
         quad(vb, matrix, -sx, y,  sz,  sx, y,  sz,  sx, y + barThickness,  sz, -sx, y + barThickness,  sz, r, g, b, a); // back
@@ -124,9 +150,9 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     protected void renderNameTag(@NotNull AbstractClientPlayer entity, @NotNull Component displayName, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) { }
 
     private void setModelProperties(AbstractClientPlayer clientPlayer) {
-        PlayerModel<AbstractClientPlayer> playerModel = this.getModel();
+        var playerModel = this.getModel();
         if (this.data.isStaticRender()) {
-            HologramModel hologramModel = (HologramModel) this.getModel();
+            var hologramModel = (HologramModel) this.getModel();
             hologramModel.setAllVisible(true);
             hologramModel.rightPants.visible = true;
             hologramModel.leftPants.visible = true;
@@ -148,8 +174,7 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             playerModel.leftSleeve.visible = clientPlayer.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
             playerModel.rightSleeve.visible = clientPlayer.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
             playerModel.crouching = clientPlayer.isCrouching();
-            HumanoidModel.ArmPose armPose = getArmPose(clientPlayer, InteractionHand.MAIN_HAND);
-            HumanoidModel.ArmPose armPose2 = getArmPose(clientPlayer, InteractionHand.OFF_HAND);
+            HumanoidModel.ArmPose armPose = getArmPose(clientPlayer, InteractionHand.MAIN_HAND), armPose2 = getArmPose(clientPlayer, InteractionHand.OFF_HAND);
             if (armPose.isTwoHanded()) armPose2 = clientPlayer.getOffhandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
 
             if (clientPlayer.getMainArm() == HumanoidArm.RIGHT) {
@@ -229,7 +254,8 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
         if (renderType != null) {
             var vertexConsumer = buffer.getBuffer(renderType);
             var m = getOverlayCoords(player, this.getWhiteOverlayProgress(player, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, m, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : this.data.getAlphaPulse(partialTicks));
+            float r = SVCConfig.tintHologram ? tintR : 1f, gr = SVCConfig.tintHologram ? tintG : 1f, b = SVCConfig.tintHologram ? tintB : 1f;
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, m, r, gr, b, bl2 ? 0.15F : this.data.getAlphaPulse(partialTicks));
         }
 
         if (!player.isSpectator()) for (var renderLayer : this.layers) renderLayer.render(poseStack, buffer, packedLight, player, l, k, partialTicks, ix, h, j);
