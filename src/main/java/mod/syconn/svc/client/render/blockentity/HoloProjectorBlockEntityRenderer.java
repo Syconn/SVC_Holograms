@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.architectury.utils.GameInstance;
 import mod.syconn.svc.blockentity.HoloProjectorBlockEntity;
+import mod.syconn.svc.blocks.HoloProjectorBlock;
 import mod.syconn.svc.client.ClientRenderSystem;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.client.HologramData;
@@ -40,7 +41,7 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
         blockEntity.getRenderables().forEach((uuid, pos) -> this.createMultiplayerRenderer(blockEntity.getReceiverUUID(), uuid, pos));
         var renderSolo = true;
 
-        if (blockEntity.getLevel() != null && blockEntity.isActive()) {
+        if (blockEntity.getLevel() != null && blockEntity.getBlockState().getValue(HoloProjectorBlock.ACTIVE)) {
             float time = blockEntity.getLevel().getGameTime() + partialTick;
             renderRing(poseStack, buffer, time * -1.3f, 0.3f + noise(time, 1) * 0.06f, 0.2f, 1f + noise(time, 1) * 0.5f);
             renderRing(poseStack, buffer, time, 0.25f + noise(time, 2) * 0.05f, 0.15f, 0.8f);

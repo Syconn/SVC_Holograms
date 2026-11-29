@@ -11,10 +11,12 @@ import mod.syconn.svc.client.render.blockentity.HoloProjectorBlockEntityRenderer
 import mod.syconn.svc.client.render.item.HoloProjectorItemRenderer;
 import mod.syconn.svc.client.sounds.ItemHoloProjectorSoundInstance;
 import mod.syconn.svc.core.ModBlockEntities;
+import mod.syconn.svc.core.ModCommands;
 import mod.syconn.svc.core.ModSounds;
 import mod.syconn.svc.item.HoloProjectorItem;
 import mod.syconn.svc.mixin.client.MinecraftAccessor;
 import mod.syconn.svc.utils.Constants;
+import mod.syconn.svc.utils.generic.ResourceUtil;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
 import mod.syconn.svc.utils.item.HologramTag;
@@ -36,6 +38,7 @@ public class SVCClient {
 
     public static void init() {
         KeyMappingRegistry.register(SETTINGS);
+        ModCommands.clientRegister();
 
         IModifiedItemRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
         IModifiedPoseRenderer.register(HoloProjectorItem.class, new HoloProjectorItemRenderer());
@@ -51,6 +54,7 @@ public class SVCClient {
 
     public static void onClientJoin(LocalPlayer player) {
         Constants.TRACKER.clientPlayerJoined(player);
+        ResourceUtil.clearServerTextures();
     }
 
     private static void playerTickEvent(Minecraft minecraft) {
@@ -59,7 +63,6 @@ public class SVCClient {
         ClientRenderSystem.get().tick();
 
         var level = minecraft.level;
-
         if (level == null) {
             SOUNDS.values().forEach(ItemHoloProjectorSoundInstance::forceStop);
             SOUNDS.clear();

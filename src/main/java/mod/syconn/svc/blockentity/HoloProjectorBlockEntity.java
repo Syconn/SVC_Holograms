@@ -1,5 +1,6 @@
 package mod.syconn.svc.blockentity;
 
+import mod.syconn.svc.blocks.HoloProjectorBlock;
 import mod.syconn.svc.client.ClientHooks;
 import mod.syconn.svc.client.sounds.BlockHoloProjectorSoundInstance;
 import mod.syconn.svc.core.ModBlockEntities;
@@ -18,7 +19,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +31,6 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
 
     private List<ParticleEvent> particleQueue = new ArrayList<>();
     private Map<UUID, Vec3> renderables = new HashMap<>();
-    private boolean active;
     private String soloRender = "";
     private double rotation = 0;
     private UUID receiverUUID;
@@ -52,7 +54,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
                 final var call = network.getCall(callData.callID);
 
                 if (call != null) {
-                    blockEntity.active = true;
+                    level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
                     if (!blockEntity.soloRender.isEmpty()) blockEntity.soloRender = "";
                     final var players = level.getEntitiesOfClass(Player.class, new AABB(pos).move(0, 1, 0).inflate(3.5));
                     final var renderMembers = new HashMap<UUID, Vec3>();
@@ -79,12 +81,12 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
             }
 
             if (!blockEntity.getSoloRender().isEmpty()) {
-                blockEntity.active = true;
+                level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
             }
 
             if (blockEntity.getSoloRender().isEmpty() && (callData == null || callData.callID == null)) {
-                blockEntity.active = false;
+                level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, false), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
             }
         } else if (level instanceof ClientLevel) {
@@ -100,9 +102,9 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
 
     @OnlyIn(Dist.CLIENT)
     private void handleClientSound(HoloProjectorBlockEntity blockEntity, Level level, BlockPos pos) {
-        boolean active = blockEntity.isActive();
+        var active = getBlockState().getValue(HoloProjectorBlock.ACTIVE);
         if (active && !blockEntity.wasActive) {
-            blockEntity.soundInstance = ClientHooks.playerHoloSound(pos, blockEntity::isActive);
+            blockEntity.soundInstance = ClientHooks.playerHoloSound(pos, () -> getBlockState().getValue(HoloProjectorBlock.ACTIVE));
             Minecraft.getInstance().getSoundManager().play(blockEntity.soundInstance);
             level.playLocalSound(pos, ModSounds.HOLOGRAM_ACTIVATE.get(), SoundSource.BLOCKS, 0.5f, 1.0F, false);
         } else if (!active && blockEntity.wasActive && blockEntity.soundInstance != null) {
@@ -123,23 +125,17 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         this.markDirty();
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     public Map<UUID, Vec3> getRenderables() {
         return renderables;
     }
 
     public void setSoloRender(String soloRender, Vec3 pos) {
         this.soloRender = soloRender;
-        this.active = !soloRender.isEmpty();
+        level.setBlock(worldPosition, getBlockState().setValue(HoloProjectorBlock.ACTIVE, !soloRender.isEmpty()), Block.UPDATE_CLIENTS);
 
         var pos2 = new Vec3(this.worldPosition.getX() + 0.5, 0, this.worldPosition.getZ() + 0.5);
-        double dx = pos.x - pos2.x;
-        double dz = pos.z - pos2.z;
+        double dx = pos.x - pos2.x, dz = pos.z - pos2.z;
         this.rotation = Math.toDegrees(Math.atan2(-dx, dz));
-
         this.markDirty();
     }
 
@@ -166,7 +162,6 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         this.soloRender = NBTUtil.getNullable(tag.getCompound("soloRender"), t -> t.getString(""));
         this.rotation = tag.getDouble("rotation");
         this.particleQueue = NBTUtil.getList(tag.getCompound("queue"), ParticleEvent::from);
-        this.active = tag.getBoolean("active");
         if (tag.contains("renderables")) this.renderables = NBTUtil.getMap(tag.getCompound("renderables"), NBTUtil::getUUID, NBTUtil::getVec3);
     }
 
@@ -176,7 +171,6 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         tag.put("soloRender", NBTUtil.putNullable(this.soloRender, s -> NBTUtil.convert(t -> t.putString("", s))));
         tag.putDouble("rotation", this.rotation);
         tag.put("queue", NBTUtil.putList(this.particleQueue, ParticleEvent::save));
-        tag.putBoolean("active", this.active);
     }
 
     @Override

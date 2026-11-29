@@ -163,11 +163,11 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     }
 
     private static HumanoidModel.ArmPose getArmPose(AbstractClientPlayer player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
+        var itemStack = player.getItemInHand(hand);
         if (itemStack.isEmpty()) return HumanoidModel.ArmPose.EMPTY;
         else {
             if (player.getUsedItemHand() == hand && player.getUseItemRemainingTicks() > 0) {
-                UseAnim useAnim = itemStack.getUseAnimation();
+                var useAnim = itemStack.getUseAnimation();
                 if (useAnim == UseAnim.BLOCK) return HumanoidModel.ArmPose.BLOCK;
                 else if (useAnim == UseAnim.BOW) return HumanoidModel.ArmPose.BOW_AND_ARROW;
                 else if (useAnim == UseAnim.SPEAR) return HumanoidModel.ArmPose.THROW_SPEAR;

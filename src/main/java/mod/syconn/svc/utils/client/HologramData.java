@@ -26,7 +26,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
-public class HologramData {
+public class HologramData { // Todo Handle tinting controls with loading screens
 
     public static final byte TRANSITION_TICKS = 16;
     private final int textureHeight = 64;
@@ -140,6 +140,7 @@ public class HologramData {
 
     public float getAlphaPulse(float partialTicks) {
         if (!SVCConfig.showHolographicEffect) return 1f;
+        if (!SVCConfig.flickeringHologram) return 190f / 250f;
         final var time = partialTicks + (player != null ? player.tickCount : 0);
         return Mth.clamp(200f / 250f * (0.75f + 0.40f * Mth.sin(time * 0.25f) + 0.05f * Mth.sin(time * 1.37f)), 0f, 1f);
     }
@@ -197,7 +198,7 @@ public class HologramData {
 
     public boolean shouldRender() {
         if (!(this.player != null && textureLoaded)) return false;
-        return !SVCConfig.flickeringHologram || Constants.RANDOM.nextInt(30) != 0;
+        return !SVCConfig.flickeringHologram || Constants.RANDOM.nextInt(SVCConfig.flickerOccurrence <= 0 ? 1 : SVCConfig.flickerOccurrence) != 0;
     }
 
     public boolean activeRender() {

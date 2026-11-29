@@ -23,16 +23,20 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -45,29 +49,26 @@ import java.util.UUID;
 @SuppressWarnings("deprecation")
 public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock implements IEntityBlock {
 
+    public static BooleanProperty ACTIVE = BooleanProperty.create("active");
+
     public HoloProjectorBlock() {
-        super(Properties.of().noCollission().strength(0.5F));
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL));
+        super(Properties.of().noCollission().strength(0.5F).lightLevel(state -> state.getValue(ACTIVE) ? 10 : 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, false).setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FACE);
+        builder.add(FACING, FACE, ACTIVE);
     }
 
     @Override
     public @NotNull VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        if (pState.getValue(FACE) == AttachFace.CEILING)
-            return Block.box(3, 15, 3, 13, 16, 13);
-        else if (pState.getValue(FACE) == AttachFace.FLOOR)
-            return Block.box(3, 0, 3, 13, 1, 13);
+        if (pState.getValue(FACE) == AttachFace.CEILING) return Block.box(3, 15, 3, 13, 16, 13);
+        else if (pState.getValue(FACE) == AttachFace.FLOOR) return Block.box(3, 0, 3, 13, 1, 13);
         else {
-            if (pState.getValue(FACING) == Direction.NORTH)
-                return Block.box(3, 3, 15, 13, 13, 16);
-            if (pState.getValue(FACING) == Direction.SOUTH)
-                return Block.box(3, 3, 0, 13, 13, 1);
-            if (pState.getValue(FACING) == Direction.WEST)
-                return Block.box(15, 3, 3, 16, 13, 13);
+            if (pState.getValue(FACING) == Direction.NORTH) return Block.box(3, 3, 15, 13, 13, 16);
+            if (pState.getValue(FACING) == Direction.SOUTH) return Block.box(3, 3, 0, 13, 13, 1);
+            if (pState.getValue(FACING) == Direction.WEST) return Block.box(15, 3, 3, 16, 13, 13);
             return Block.box(0, 3, 3, 1, 13, 13);
         }
     }
@@ -113,7 +114,7 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be && be.isActive()) {
+        if (level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity && state.getValue(ACTIVE)) {
             EnvExecutor.runInEnv(Env.CLIENT, () -> () -> {
                 if (level.getGameTime() % 4 == 0) {
                     double centerX = pos.getX() + 0.5, centerY = pos.getY() + 0.4, centerZ = pos.getZ() + 0.5;
