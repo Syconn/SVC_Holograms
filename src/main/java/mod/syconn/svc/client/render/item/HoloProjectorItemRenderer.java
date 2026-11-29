@@ -76,6 +76,6 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
 
         if (model instanceof HologramModel) return;
         if (mc.player == entity && mc.options.getCameraType().isFirstPerson()) return;
-        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null) ModelUtil.smartLerpArmsRadians(entity, hand, model, 1, 0, 0, 0, MathUtil.toRadians(-145), 0, 0);
+//        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null) ModelUtil.smartLerpArmsRadians(entity, hand, model, 1, 0, 0, 0, MathUtil.toRadians(-145), 0, 0);
     }
 }

@@ -123,6 +123,10 @@ public class ResourceUtil {
         return SERVER_TEXTURE_CACHE;
     }
 
+    public static void clearServerTextures() {
+        SERVER_TEXTURE_CACHE.clear();
+    }
+
     public static void modifyTexture(DynamicTexture texture, PositionalPixelFunction function) {
         NativeImage image = texture.getPixels();
         if (image == null) return;

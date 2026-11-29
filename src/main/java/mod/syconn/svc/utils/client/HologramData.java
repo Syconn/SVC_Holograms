@@ -26,7 +26,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
-public class HologramData {
+public class HologramData { // Todo Handle tinting controls with loading screens
 
     public static final byte TRANSITION_TICKS = 16;
     private final int textureHeight = 64;

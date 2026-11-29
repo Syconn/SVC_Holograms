@@ -129,7 +129,7 @@ public class CallMenuWidget implements IWidgetComponent {
         if (caller != null) Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.LEAVE, UUID.randomUUID(), false, true, pos, List.of(caller)));
         Network.CHANNEL.sendToServer(new RenderHoloPlayerPacket(pos, this.screen.getHoloPos() == null, button.getType() == CheckButton.Type.CHECK ? name : ""));
         if (button.getType() == CheckButton.Type.CHECK) Minecraft.getInstance().setScreen(null);
-        else this.refresh();
+        else button.visible = false;
     }
 
     private void refreshPlayerList() {

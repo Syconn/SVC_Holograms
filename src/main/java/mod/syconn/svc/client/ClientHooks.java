@@ -27,13 +27,11 @@ public class ClientHooks {
 
     public static void uploadTexture(Path localFile) {
         try {
-            byte[] bytes = Files.readAllBytes(localFile);
-            int chunkSize = 32000;
-            int totalChunks = (int) Math.ceil(bytes.length / (double) chunkSize);
+            var bytes = Files.readAllBytes(localFile);
+            int chunkSize = 32000, totalChunks = (int) Math.ceil(bytes.length / (double) chunkSize);
             for (int i = 0; i < totalChunks; i++) {
-                int start = i * chunkSize;
-                int end = Math.min(start + chunkSize, bytes.length);
-                byte[] chunk = Arrays.copyOfRange(bytes, start, end);
+                int start = i * chunkSize, end = Math.min(start + chunkSize, bytes.length);
+                var chunk = Arrays.copyOfRange(bytes, start, end);
                 Network.CHANNEL.sendToServer(new TextureUploadPacket(localFile.getFileName().toString(), chunk, i, totalChunks));
             }
         } catch (IOException e) {
