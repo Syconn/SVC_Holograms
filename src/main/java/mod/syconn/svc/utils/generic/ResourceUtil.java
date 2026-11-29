@@ -10,17 +10,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
@@ -167,22 +166,6 @@ public class ResourceUtil {
             texture.upload();
         }
         return loaded;
-    }
-
-    public static Path getSkinPath(MinecraftServer server, String imageId) {
-        return server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins").resolve(imageId);
-    }
-
-    public static List<Path> getAllServerSkinPaths(MinecraftServer server) {
-        var configDir = server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins");
-
-        if (!Files.exists(configDir)) return Collections.emptyList();
-        try (var stream = Files.list(configDir)) {
-            return stream.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".png")).toList();
-        } catch (IOException e) {
-            System.out.println(e);
-            return Collections.emptyList();
-        }
     }
 
     public static void dumpTextureToDisk(NativeImage image, String filename) {

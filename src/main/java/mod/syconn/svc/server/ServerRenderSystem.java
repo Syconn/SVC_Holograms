@@ -8,19 +8,22 @@ import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 public class ServerRenderSystem {
 
     private static ServerRenderSystem INSTANCE;
 
     public static void sendServerTexturesToPlayer(ServerPlayer serverPlayer) {
-        var skins = ResourceUtil.getAllServerSkinPaths(serverPlayer.server);
+        var skins = getAllServerSkinPaths(serverPlayer.server);
         skins.forEach(path -> sendTextureToPlayer(serverPlayer, path));
     }
 
@@ -69,5 +72,21 @@ public class ServerRenderSystem {
     public static ServerRenderSystem get() {
         if (INSTANCE == null) init();
         return INSTANCE;
+    }
+
+    public static Path getSkinPath(MinecraftServer server, String imageId) {
+        return server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins").resolve(imageId);
+    }
+
+    public static List<Path> getAllServerSkinPaths(MinecraftServer server) {
+        var configDir = server.getWorldPath(new LevelResource("serverconfig")).resolve("svc").resolve("skins");
+
+        if (!Files.exists(configDir)) return Collections.emptyList();
+        try (var stream = Files.list(configDir)) {
+            return stream.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".png")).toList();
+        } catch (IOException e) {
+            System.out.println(e);
+            return Collections.emptyList();
+        }
     }
 }

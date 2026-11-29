@@ -26,13 +26,13 @@ public class SVCServer {
 
     private static void playerLeftServer(ServerPlayer player) {
         HologramNetwork.get(player.server.overworld()).playerLeftServer(player.getUUID());
-        Network.CHANNEL.sendToPlayer(player, HoloProjectorDebugRenderer.playerLeftServer());
+//        Network.CHANNEL.sendToPlayer(player, HoloProjectorDebugRenderer.playerLeftServer());
     }
 
     private static void playerJoinedServer(ServerPlayer player) {
         ServerRenderSystem.sendServerTexturesToPlayer(player);
         HologramNetwork.get(player.server.overworld()).playerJoinedServer();
-        Network.CHANNEL.sendToPlayer(player, HoloProjectorDebugRenderer.playerJoinedServer(player));
+//        Network.CHANNEL.sendToPlayer(player, HoloProjectorDebugRenderer.playerJoinedServer(player));
     }
 
     private static void playerChangedDimension(ServerPlayer player, ResourceKey<Level> oldLevel, ResourceKey<Level> newLevel) {

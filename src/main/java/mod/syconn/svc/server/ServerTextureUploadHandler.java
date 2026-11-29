@@ -4,11 +4,12 @@ import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.client.TextureSyncPacket;
-import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -62,19 +63,21 @@ public class ServerTextureUploadHandler {
         }
 
         try (var in = new ByteArrayInputStream(pngBytes)) {
-            var image = NativeImage.read(in);
-            if (image.getWidth() > MAX_DIMENSION || image.getHeight() > MAX_DIMENSION) {
-                sender.sendSystemMessage(Component.literal("Texture dimensions too large."));
-                image.close();
+            var image = ImageIO.read(in);
+            if (image == null) {
+                sender.sendSystemMessage(Component.literal("Invalid image file."));
                 return;
             }
-            image.close();
+            if (image.getWidth() > MAX_DIMENSION || image.getHeight() > MAX_DIMENSION) {
+                sender.sendSystemMessage(Component.literal("Texture dimensions too large."));
+                return;
+            }
         } catch (IOException e) {
             sender.sendSystemMessage(Component.literal("Invalid image file."));
             return;
         }
 
-        var file = ResourceUtil.getSkinPath(sender.server, imageId);
+        var file = ServerRenderSystem.getSkinPath(sender.server, imageId);
         try {
             Files.createDirectories(file.getParent());
             Files.write(file, pngBytes);
