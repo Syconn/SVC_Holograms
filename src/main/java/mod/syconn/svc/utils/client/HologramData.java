@@ -2,19 +2,21 @@ package mod.syconn.svc.utils.client;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
+import mod.syconn.svc.client.ClientLightTracker;
 import mod.syconn.svc.client.ClientRenderSystem;
 import mod.syconn.svc.client.render.entity.HologramRenderer;
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.AnimationUtil;
 import mod.syconn.svc.utils.generic.ResourceUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -22,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Objects;
 import java.util.UUID;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class HologramData {
 
     public static final byte TRANSITION_TICKS = 16;
@@ -137,6 +139,7 @@ public class HologramData {
         if (this.endCall == null && this.activeRender) {
             this.endCall = () -> activeRender = false;
             this.transition = -TRANSITION_TICKS;
+            ClientLightTracker.removeHologram(this);
         }
     }
 
@@ -144,6 +147,7 @@ public class HologramData {
         if (this.endCall == null) {
             this.endCall = runnable;
             this.transition = -TRANSITION_TICKS;
+            ClientLightTracker.removeHologram(this);
         }
     }
 
@@ -160,6 +164,7 @@ public class HologramData {
     }
 
     public HologramData setActiveRender(boolean activeRender, Vec3 pos) {
+        ClientLightTracker.updateHologram(this);
         this.setPosition(pos);
         if (this.activeRender == activeRender) return this;
         this.activeRender = activeRender;
@@ -195,5 +200,13 @@ public class HologramData {
 
     public boolean isTextureLoaded() {
         return textureLoaded;
+    }
+
+    public Vec3 getCurrentPosition() {
+        return currentPosition;
+    }
+
+    public Vec3 getPreviousPosition() {
+        return previousPosition;
     }
 }

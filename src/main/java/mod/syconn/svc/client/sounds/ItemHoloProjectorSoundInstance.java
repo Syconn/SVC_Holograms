@@ -2,15 +2,15 @@ package mod.syconn.svc.client.sounds;
 
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.core.ModSounds;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class ItemHoloProjectorSoundInstance extends AbstractTickableSoundInstance {
 
     private final Player player;

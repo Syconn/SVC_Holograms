@@ -19,7 +19,8 @@
   ],
   "mixins": [
     "EntityAccess",
-    "LivingEntityAccess"
+    "LivingEntityAccess",
+    "BlockGetterMixin"
   ],
   "injectors": {
     "defaultRequire": 1

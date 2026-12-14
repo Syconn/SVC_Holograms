@@ -14,7 +14,7 @@ import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.entity.ExtraRenderInfoManager;
 
 //? if forge {
-import net.minecraftforge.fml.common.Mod;
+/*import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import dev.architectury.platform.forge.EventBuses;
 
@@ -25,10 +25,10 @@ public class SVC {
         EventBuses.registerModEventBus(Constants.MOD, context.getModEventBus());
         init();
     }
-//? }
+*///? }
 
 //? if fabric {
-/*import net.fabricmc.api.ModInitializer;
+import net.fabricmc.api.ModInitializer;
 
 public final class SVC implements ModInitializer {
 
@@ -36,7 +36,7 @@ public final class SVC implements ModInitializer {
     public void onInitialize() {
         init();
     }
-    *///? }
+    //? }
 
     private void init() {
         ModBlocks.BLOCKS.register();

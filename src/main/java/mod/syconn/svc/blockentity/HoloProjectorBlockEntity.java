@@ -9,8 +9,8 @@ import mod.syconn.svc.server.savedData.HologramNetwork;
 import mod.syconn.svc.server.savedData.extra.CallData;
 import mod.syconn.svc.utils.client.ParticleEvent;
 import mod.syconn.svc.utils.generic.NBTUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -35,10 +35,10 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
     private double rotation = 0;
     private UUID receiverUUID;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private BlockHoloProjectorSoundInstance soundInstance;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private boolean wasActive;
 
     public HoloProjectorBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {
@@ -100,7 +100,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private void handleClientSound(HoloProjectorBlockEntity blockEntity, Level level, BlockPos pos) {
         var active = getBlockState().getValue(HoloProjectorBlock.ACTIVE);
         if (active && !blockEntity.wasActive) {
@@ -115,7 +115,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         blockEntity.wasActive = active;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public BlockHoloProjectorSoundInstance getSoundInstance() {
         return soundInstance;
     }
