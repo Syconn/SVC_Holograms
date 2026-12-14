@@ -16,7 +16,9 @@ Changelog
 - Optimized Effect Rendering
 - Added Server Texture Screen
 - Server Texture Locations, /serverconfig/svc/skins, svc/skins
+- Add _slim to make uploaded textures slim
 - Commands to upload textures /svc
 - Holograms now glow on render
 - Fixed Bug Rendering Hologram in Players back
 - Improved Tint Rendering
+- Updates Sound Subtitles

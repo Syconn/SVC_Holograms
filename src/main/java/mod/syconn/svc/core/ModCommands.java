@@ -18,8 +18,7 @@ public class ModCommands {
         ClientCommandRegistrationEvent.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommandRegistrationEvent.literal("svc")
                 .then(ClientCommandRegistrationEvent.literal("dumpServerSkins").requires(s -> Platform.isDevelopmentEnvironment()).executes(ctx -> {
                     ResourceUtil.getServerTextures().values().forEach(res -> {
-                        var textureManager = Minecraft.getInstance().getTextureManager();
-                        var abstractTexture = textureManager.getTexture(res);
+                        var abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(res);
                         if (abstractTexture instanceof DynamicTexture dynamicTexture) {
                             var pixels = dynamicTexture.getPixels();
                             if (pixels != null) {

@@ -6,5 +6,12 @@
 
   "svc.midnightconfig.title": "SVC Hologram Settings",
 
-  "itemGroup.svc.svc": "SVC Holograms"
+  "itemGroup.svc.svc": "SVC Holograms",
+
+  "subtitle.svc.activate": "Activating Hologram",
+  "subtitle.svc.deactivate": "Deactivating Hologram",
+  "subtitle.svc.static": "Hologram Project",
+  "subtitle.svc.button1": "Hologram Gui Clicked",
+  "subtitle.svc.button2": "Hologram Gui Clicked",
+  "subtitle.svc.button3": "Hologram Gui Clicked"
 }

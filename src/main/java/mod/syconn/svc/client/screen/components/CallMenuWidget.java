@@ -32,7 +32,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.function.Function;
 
-public class CallMenuWidget implements IWidgetComponent { // TODO CAlls not multiplayer calls working no more
+public class CallMenuWidget implements IWidgetComponent {
 
     private final List<MenuData> listedCreateCallPlayers = new ArrayList<>();
     private final List<MenuData> listedJoinCallPlayers = new ArrayList<>();
@@ -97,7 +97,7 @@ public class CallMenuWidget implements IWidgetComponent { // TODO CAlls not mult
 
     private void toggled(ToggleButton button, int i) {
         var player = this.shownCreateCallPlayers.get(this.scroll + i);
-        this.shownCreateCallPlayers.set(this.scroll + i, new MenuData(player.profile, player.callID, List.of(), !button.active(), player.locked));
+        this.shownCreateCallPlayers.set(this.scroll + i, new MenuData(player.profile, player.callID, List.of(), button.active(), player.locked));
     }
 
     private void callHandheldPressed(int i) {
