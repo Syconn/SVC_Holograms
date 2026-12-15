@@ -32,15 +32,15 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.Objects;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private static final Minecraft mc = GameInstance.getClient();
@@ -107,22 +107,43 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             this.render(player, partialTicks, poseStack, buffer, packedLight);
 
             if (SVCConfig.showScanLines) {
-                drawScanBar(poseStack, buffer, player, data.getScanBar1Frac());
-                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 1f/3f) % 1f);
-                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 2f/3f) % 1f);
+                poseStack.pushPose();
+                float bodyYaw = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+
+                drawScanBar(poseStack, buffer, player, data.getScanBar1Frac(), partialTicks);
+                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 1f/3f) % 1f, partialTicks);
+                drawScanBar(poseStack, buffer, player, (data.getScanBar1Frac() + 2f/3f) % 1f, partialTicks);
+
+                poseStack.popPose();
             }
 
             poseStack.popPose();
         }
     }
 
-    private void drawScanBar(PoseStack poseStack, MultiBufferSource buffer, Player player, float yFrac) {
+    private void drawScanBar(PoseStack poseStack, MultiBufferSource buffer, Player player, float yFrac, float partialTicks) {
         float modelHeight = player.getBbHeight() + 0.15f, barThickness = 0.03f, depthZ = 0.145f, y = yFrac * modelHeight;
         int r = 180, g = 220, b = 255, a = 160;
+
+        poseStack.pushPose();
+        if (y > 1.45f) {
+            float bodyYaw = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
+            float headYaw = Mth.rotLerp(partialTicks, player.yHeadRotO, player.yHeadRot);
+            float netYaw = Mth.wrapDegrees(headYaw - bodyYaw);
+            float pitch = Mth.lerp(partialTicks, player.xRotO, player.getXRot());
+
+            float neckY = 1.5f;
+            poseStack.translate(0, neckY, 0);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-netYaw));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
+            poseStack.translate(0, -neckY, 0);
+        }
+
         var matrix = poseStack.last().pose();
         var vb = buffer.getBuffer(RenderType.lightning());
 
-        float sx, sz = (y <= 1.45f) ? depthZ : 0.25f;
+        float sx, sz = (y <= 1.45f) ? depthZ : 0.26f;
         if (y >= 0.75f && y <= 1.45f) sx = 0.5f; else sx = 0.25f;
         quad(vb, matrix, -sx, y + barThickness, -sz,  sx, y + barThickness, -sz,  sx, y, -sz, -sx, y, -sz, r, g, b, a); // front
         quad(vb, matrix, -sx, y, -sz,  sx, y, -sz,  sx, y + barThickness, -sz, -sx, y + barThickness, -sz, r, g, b, a);
@@ -132,6 +153,8 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
         quad(vb, matrix, -sx, y,  sz, -sx, y, -sz, -sx, y + barThickness, -sz, -sx, y + barThickness,  sz, r, g, b, a);
         quad(vb, matrix,  sx, y, -sz,  sx, y + barThickness, -sz,  sx, y + barThickness,  sz,  sx, y,  sz, r, g, b, a); // right
         quad(vb, matrix,  sx, y,  sz,  sx, y + barThickness,  sz,  sx, y + barThickness, -sz,  sx, y, -sz, r, g, b, a);
+
+        poseStack.popPose();
     }
 
     private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {

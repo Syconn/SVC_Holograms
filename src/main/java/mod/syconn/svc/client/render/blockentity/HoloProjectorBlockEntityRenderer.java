@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -38,7 +39,7 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
 
     @Override
     public void render(HoloProjectorBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        blockEntity.getRenderables().forEach((uuid, pos) -> this.createMultiplayerRenderer(blockEntity.getReceiverUUID(), uuid, pos));
+        blockEntity.getRenderables().forEach((uuid, pos) -> this.createMultiplayerRenderer(blockEntity.getReceiverUUID(), uuid, pos, blockEntity.getBlockPos()));
         var renderSolo = true;
 
         if (blockEntity.getLevel() != null && blockEntity.getBlockState().getValue(HoloProjectorBlock.ACTIVE)) {
@@ -66,7 +67,7 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
         }
 
         if (renderSolo) {
-            var soloRenderer = this.getSoloRenderer(blockEntity.getReceiverUUID(), blockEntity.getSoloRender());
+            var soloRenderer = this.getSoloRenderer(blockEntity.getReceiverUUID(), blockEntity.getSoloRender(), blockEntity.getBlockPos());
             if (soloRenderer.activeRender() || !soloRenderer.isTextureLoaded()) {
                 if (soloRenderer.isTextureLoaded()) {
                     poseStack.pushPose();
@@ -80,10 +81,10 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
         }
     }
 
-    private HologramData getSoloRenderer(UUID receiverID, String playerName) {
+    private HologramData getSoloRenderer(UUID receiverID, String playerName, BlockPos worldPos) {
         return SOLO_RENDERER.compute(receiverID, (_u, d) -> {
             if (d != null && ((Objects.equals(d.getProfile().getName(), playerName) && !playerName.isEmpty()))) return d;
-            return d == null ? new HologramData(playerName, receiverID) : d.generateInformationByName(playerName, receiverID);
+            return d == null ? new HologramData(playerName, receiverID, worldPos, false) : d.generateInformationByName(playerName, receiverID);
         });
     }
 
@@ -91,8 +92,8 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
         return MULI_RENDERER.computeIfAbsent(receiverID, u -> new HashMap<>()).get(playerID);
     }
 
-    private void createMultiplayerRenderer(UUID receiverID, UUID playerID, Vec3 pos) {
-        MULI_RENDERER.computeIfAbsent(receiverID, u -> new HashMap<>()).compute(playerID, (uuid, hologramData) -> hologramData == null ? new HologramData(uuid, receiverID, pos) : hologramData.setActiveRender(true, pos));
+    private void createMultiplayerRenderer(UUID receiverID, UUID playerID, Vec3 pos, BlockPos worldPos) {
+        MULI_RENDERER.computeIfAbsent(receiverID, u -> new HashMap<>()).compute(playerID, (uuid, hologramData) -> hologramData == null ? new HologramData(uuid, receiverID, pos, worldPos, false) : hologramData.setActiveRender(true, pos));
     }
 
     private Map<UUID, HologramData> getMulitplayerMap(UUID receiverID) {

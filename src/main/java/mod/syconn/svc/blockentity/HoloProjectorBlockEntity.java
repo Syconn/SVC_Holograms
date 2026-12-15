@@ -9,8 +9,8 @@ import mod.syconn.svc.server.savedData.HologramNetwork;
 import mod.syconn.svc.server.savedData.extra.CallData;
 import mod.syconn.svc.utils.client.ParticleEvent;
 import mod.syconn.svc.utils.generic.NBTUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class HoloProjectorBlockEntity extends SyncedBlockEntity {
+public class HoloProjectorBlockEntity extends SyncedBlockEntity { // TODO NEED DISPLAY MODE ON TO START CALL
 
     private List<ParticleEvent> particleQueue = new ArrayList<>();
     private Map<UUID, Vec3> renderables = new HashMap<>();
@@ -35,10 +35,10 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
     private double rotation = 0;
     private UUID receiverUUID;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private BlockHoloProjectorSoundInstance soundInstance;
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private boolean wasActive;
 
     public HoloProjectorBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {
@@ -83,9 +83,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
             if (!blockEntity.getSoloRender().isEmpty()) {
                 level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
-            }
-
-            if (blockEntity.getSoloRender().isEmpty() && (callData == null || callData.callID == null)) {
+            }else if (callData == null || callData.callID == null) {
                 level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, false), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
             }
@@ -100,7 +98,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private void handleClientSound(HoloProjectorBlockEntity blockEntity, Level level, BlockPos pos) {
         var active = getBlockState().getValue(HoloProjectorBlock.ACTIVE);
         if (active && !blockEntity.wasActive) {
@@ -115,7 +113,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
         blockEntity.wasActive = active;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public BlockHoloProjectorSoundInstance getSoundInstance() {
         return soundInstance;
     }

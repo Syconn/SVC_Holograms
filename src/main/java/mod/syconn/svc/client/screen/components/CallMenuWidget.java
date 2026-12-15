@@ -97,7 +97,7 @@ public class CallMenuWidget implements IWidgetComponent {
 
     private void toggled(ToggleButton button, int i) {
         var player = this.shownCreateCallPlayers.get(this.scroll + i);
-        this.shownCreateCallPlayers.set(this.scroll + i, new MenuData(player.profile, player.callID, List.of(), !button.active(), player.locked));
+        this.shownCreateCallPlayers.set(this.scroll + i, new MenuData(player.profile, player.callID, List.of(), button.active(), player.locked));
     }
 
     private void callHandheldPressed(int i) {

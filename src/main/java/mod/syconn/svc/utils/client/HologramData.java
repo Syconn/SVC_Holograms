@@ -2,19 +2,21 @@ package mod.syconn.svc.utils.client;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
+import mod.syconn.svc.client.ClientLightTracker;
 import mod.syconn.svc.client.ClientRenderSystem;
 import mod.syconn.svc.client.render.entity.HologramRenderer;
 import mod.syconn.svc.compat.midnight.SVCConfig;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.AnimationUtil;
 import mod.syconn.svc.utils.generic.ResourceUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -22,11 +24,13 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Objects;
 import java.util.UUID;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class HologramData {
 
     public static final byte TRANSITION_TICKS = 16;
     private final int textureHeight = 64;
+    private final BlockPos worldPosition;
+    private final boolean itemMode;
     private long lastUpdateTime = System.currentTimeMillis();
     private boolean activeRender;
     private AbstractClientPlayer player;
@@ -43,7 +47,9 @@ public class HologramData {
     private int scanBarTicks = 0;
     private float scanBar1 = 0;
 
-    public HologramData(UUID uuid, UUID uniqueID, Vec3 currentPosition) {
+    public HologramData(UUID uuid, UUID uniqueID, Vec3 currentPosition, BlockPos worldPosition, boolean itemMode) {
+        this.worldPosition = worldPosition;
+        this.itemMode = itemMode;
         final var info = getInfo(uuid);
         this.profile = info.getProfile();
         this.uniqueID = uniqueID;
@@ -54,7 +60,9 @@ public class HologramData {
         ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
     }
 
-    public HologramData(String name, UUID uniqueID) {
+    public HologramData(String name, UUID uniqueID, BlockPos worldPosition, boolean itemMode) {
+        this.worldPosition = worldPosition;
+        this.itemMode = itemMode;
         generateInformationByName(name, uniqueID);
     }
 
@@ -137,6 +145,7 @@ public class HologramData {
         if (this.endCall == null && this.activeRender) {
             this.endCall = () -> activeRender = false;
             this.transition = -TRANSITION_TICKS;
+            if (!this.itemMode) ClientLightTracker.removeHologram(this);
         }
     }
 
@@ -144,6 +153,7 @@ public class HologramData {
         if (this.endCall == null) {
             this.endCall = runnable;
             this.transition = -TRANSITION_TICKS;
+            if (!this.itemMode) ClientLightTracker.removeHologram(this);
         }
     }
 
@@ -160,6 +170,7 @@ public class HologramData {
     }
 
     public HologramData setActiveRender(boolean activeRender, Vec3 pos) {
+        if (!this.itemMode) ClientLightTracker.updateHologram(this);
         this.setPosition(pos);
         if (this.activeRender == activeRender) return this;
         this.activeRender = activeRender;
@@ -195,5 +206,17 @@ public class HologramData {
 
     public boolean isTextureLoaded() {
         return textureLoaded;
+    }
+
+    public Vec3 getCurrentPosition() {
+        return currentPosition;
+    }
+
+    public Vec3 getPreviousPosition() {
+        return previousPosition;
+    }
+
+    public BlockPos getWorldPosition() {
+        return worldPosition;
     }
 }

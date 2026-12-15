@@ -4,8 +4,8 @@ import dev.architectury.utils.GameInstance;
 import mod.syconn.svc.core.ModSounds;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.MathUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -39,7 +39,7 @@ public class RefreshButton extends ExpandedButton {
         handler.play(SimpleSoundInstance.forUI(MathUtil.randomChoice(ModSounds.HOLOGRAM_BUTTON1, ModSounds.HOLOGRAM_BUTTON2, ModSounds.HOLOGRAM_BUTTON3).get(), 1.0F));
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public interface OnPress {
         void onPress();
     }

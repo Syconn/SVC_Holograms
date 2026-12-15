@@ -75,7 +75,7 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be) {
+        if (!state.getBlock().equals(oldState.getBlock()) && level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be) {
             if (be.getReceiverUUID() == null) be.setReceiverUUID(UUID.randomUUID());
             HologramNetwork.get(sl).registerReceiver(be.getReceiverUUID(), new WorldPos(level.dimension(), pos));
         }
@@ -84,10 +84,12 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be) HologramNetwork.get(sl).unregisterReceiver(be.getReceiverUUID());
-        else if (level instanceof ClientLevel cl && level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be && be.getSoundInstance() != null) {
-            level.playLocalSound(pos, ModSounds.HOLOGRAM_DEACTIVATE.get(), SoundSource.BLOCKS, 0.6f, 1.0F, false);
-            be.getSoundInstance().forceStop();
+        if (level.getBlockEntity(pos) instanceof HoloProjectorBlockEntity be) {
+            if (level instanceof ServerLevel sl && !state.getBlock().equals(newState.getBlock())) HologramNetwork.get(sl).unregisterReceiver(be.getReceiverUUID());
+            else if (level instanceof ClientLevel && be.getSoundInstance() != null) {
+                level.playLocalSound(pos, ModSounds.HOLOGRAM_DEACTIVATE.get(), SoundSource.BLOCKS, 0.6f, 1.0F, false);
+                be.getSoundInstance().forceStop();
+            }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
