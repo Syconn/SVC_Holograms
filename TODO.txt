@@ -18,7 +18,8 @@ Changelog
 - Server Texture Locations, /serverconfig/svc/skins, svc/skins
 - Add _slim to make uploaded textures slim
 - Commands to upload textures /svc
-- Holograms now glow on render
+- Hologram Projectors now glow on render, via Blockstate
 - Fixed Bug Rendering Hologram in Players back
 - Improved Tint Rendering
 - Updates Sound Subtitles
+- Holograms now give off lighting
