@@ -86,7 +86,7 @@ public class ResourceUtil {
         if (profile != null) loadFromProfile(profile, getter);
         else if (SERVER_TEXTURE_CACHE.containsKey(name)) {
             var id = SERVER_TEXTURE_CACHE.get(name);
-            getter.accept(new GameProfile(Util.NIL_UUID, name), name.contains("slim"), id); // TODO Encode Slim Model?
+            getter.accept(new GameProfile(Util.NIL_UUID, name), name.contains("slim"), id);
         } else loadGameProfile(name, resolvedProfile -> loadFromProfile(resolvedProfile, getter));
     }
 

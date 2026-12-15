@@ -156,6 +156,8 @@ public class CallData {
             var owner = members.stream().filter(v -> v.owner).findFirst().orElse(null);
             if (owner == null) return;
 
+            CALLS.values().stream().filter(call -> Objects.equals(call.owner, owner.playerUUID)).map(call -> call.callID).filter(Objects::nonNull).toList().forEach(callId -> leaveCall(callId, owner));
+
             Map<UUID, Callee> map = new HashMap<>();
             for (Callee c : members) {
                 map.put(c.playerUUID, c);
@@ -191,7 +193,6 @@ public class CallData {
             for (var caller : call.callers.entrySet()) if (caller.getValue().type != ReceiverType.NULL) notifyJoinedCall(caller.getKey(), callee.playerUUID);
 
             call.callers.put(callee.playerUUID, callee);
-
             if (callee.type == ReceiverType.BLOCK) {
                 this.BLOCK_RECEIVERS.computeIfPresent(callee.receiverID, (id, rec) -> {
                     rec.callID = callID;
@@ -205,6 +206,7 @@ public class CallData {
                     return rec;
                 });
             }
+            
             if (this.vc != null) this.vc.joinCall(callID, callee.playerUUID);
         }
 
@@ -320,16 +322,8 @@ public class CallData {
         public void rebuildCache() {
             RENDER_CACHE.clear();
             for (var call : CALLS.values()) {
-                for (var players : call.renderMembers.values()) {
-                    for (var playerID : players.keySet()) {
-                        if (playerID != null) RENDER_CACHE.add(playerID);
-                    }
-                }
-                for (var entry : call.callers.entrySet()) {
-                    if (entry.getValue().type == CallData.ReceiverType.ITEM) {
-                        if (entry.getKey() != null) RENDER_CACHE.add(entry.getKey());
-                    }
-                }
+                for (var players : call.renderMembers.values()) for (var playerID : players.keySet()) if (playerID != null) RENDER_CACHE.add(playerID);
+                for (var entry : call.callers.entrySet()) if (entry.getValue().type == CallData.ReceiverType.ITEM && entry.getKey() != null) RENDER_CACHE.add(entry.getKey());
             }
             dirty = false;
         }
@@ -356,7 +350,10 @@ public class CallData {
                 if (level == null) return true;
                 return level.getBlockEntity(entry.getValue().pos.pos(), ModBlockEntities.HOLO_PROJECTOR.get()).isEmpty();
             });
-            this.BLOCK_RECEIVERS.forEach((uuid, receiver) -> { if (receiver.callID != null && !this.CALLS.containsKey(receiver.callID)) receiver.callID = null; });
+            this.BLOCK_RECEIVERS.forEach((uuid, receiver) -> {
+                if (receiver.callID != null && !this.CALLS.containsKey(receiver.callID))
+                    receiver.callID = null;
+            });
         }
 
         public void tick() {

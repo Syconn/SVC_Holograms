@@ -164,7 +164,7 @@ public class HologramData {
     }
 
     public HologramData setActiveRender(boolean activeRender, Vec3 pos) {
-//        ClientLightTracker.updateHologram(this); TODO
+        ClientLightTracker.updateHologram(this);
         this.setPosition(pos);
         if (this.activeRender == activeRender) return this;
         this.activeRender = activeRender;

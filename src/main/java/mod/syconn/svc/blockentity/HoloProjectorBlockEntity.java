@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class HoloProjectorBlockEntity extends SyncedBlockEntity {
+public class HoloProjectorBlockEntity extends SyncedBlockEntity { // TODO NEED DISPLAY MODE ON TO START CALL
 
     private List<ParticleEvent> particleQueue = new ArrayList<>();
     private Map<UUID, Vec3> renderables = new HashMap<>();
@@ -83,9 +83,7 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity {
             if (!blockEntity.getSoloRender().isEmpty()) {
                 level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, true), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
-            }
-
-            if (blockEntity.getSoloRender().isEmpty() && (callData == null || callData.callID == null)) {
+            }else if (callData == null || callData.callID == null) {
                 level.setBlock(pos, state.setValue(HoloProjectorBlock.ACTIVE, false), Block.UPDATE_CLIENTS);
                 blockEntity.markDirty();
             }
