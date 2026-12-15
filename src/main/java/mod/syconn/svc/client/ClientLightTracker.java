@@ -4,47 +4,44 @@ import mod.syconn.svc.utils.client.HologramData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.lighting.BlockLightEngine;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientLightTracker { // TODO untested
-    private static final Map<BlockPos, Integer> FAKE_LIGHTS = new ConcurrentHashMap<>();
+    private static final int LEVEL = 10;
+    private static final Map<HologramData, Long> LIT = new ConcurrentHashMap<>();
+
+    private static long toPacked(HologramData d) {
+        var cur = d.getCurrentPosition();
+        var w = d.getWorldPosition();
+        return BlockPos.asLong(Mth.floor(cur.x) + w.getX(), Mth.floor(cur.y) + w.getY() + 1, Mth.floor(cur.z) + w.getZ());
+    }
 
     public static void updateHologram(HologramData data) {
-        var cur = data.getCurrentPosition();
-        var pre = data.getPreviousPosition();
-        if ((pre != null && FAKE_LIGHTS.containsKey(new BlockPos((int) pre.x, (int) pre.y, (int) pre.z))) || (cur != null && !FAKE_LIGHTS.containsKey(new BlockPos((int) cur.x, (int) cur.y, (int) cur.z)))) {
-            removeLight(new BlockPos((int) pre.x, (int) pre.y, (int) pre.z));
-            setLight(new BlockPos((int) cur.x, (int) cur.y, (int) cur.z), 6);
-        }
+        if (data.getCurrentPosition() == null) return;
+        long now = toPacked(data);
+        Long old = LIT.put(data, now);
+        if (old != null && old == now) return;
+        if (old != null) relight(old);
+        relight(now);
     }
 
     public static void removeHologram(HologramData data) {
-        var cur = data.getCurrentPosition();
-        var pre = data.getPreviousPosition();
-        if (cur != null) removeLight(new BlockPos((int) cur.x, (int) cur.y, (int) cur.z));
-        if (pre != null) removeLight(new BlockPos((int) pre.x, (int) pre.y, (int) pre.z));
+        Long old = LIT.remove(data);
+        if (old != null) relight(old);
     }
 
-    public static void setLight(BlockPos pos, int level) {
-        var existing = FAKE_LIGHTS.get(pos);
-        if (existing != null && existing == level) return;
-        FAKE_LIGHTS.put(pos, level);
-        scheduleRelight(pos);
+    public static int getFakeEmission(long packedPos) {
+        for (long p : LIT.values()) if (p == packedPos) return LEVEL;
+        return 0;
     }
 
-    private static void removeLight(BlockPos pos) {
-        if (FAKE_LIGHTS.remove(pos) != null) scheduleRelight(pos);
-    }
-
-    public static int getFakeEmission(BlockPos pos) {
-        return FAKE_LIGHTS.getOrDefault(pos, 0);
-    }
-
-    private static void scheduleRelight(BlockPos pos) {
+    private static void relight(long packed) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        level.getChunkSource().getLightEngine().checkBlock(pos);
+        level.getChunkSource().getLightEngine().checkBlock(BlockPos.of(packed));
     }
 }

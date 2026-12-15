@@ -15,6 +15,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -65,8 +66,8 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
     private HologramData getHologramData(HologramTag tag) {
         return RENDERER.compute(tag.getReceiverID(), (_u, d) -> {
             if (d != null && ((Objects.equals(d.getProfile().getName(), tag.getSoloRender()) && !tag.getSoloRender().isEmpty()) || (d.getProfile().getName() != null && d.getProfile().getId().equals(tag.getRenderTarget())))) return d;
-            if (tag.getRenderTarget() != null) return new HologramData(tag.getRenderTarget(), tag.getReceiverID(), Vec3.ZERO);
-            return d == null ? new HologramData(tag.getSoloRender(), tag.getReceiverID()) : d.generateInformationByName(tag.getSoloRender(), tag.getReceiverID());
+            if (tag.getRenderTarget() != null) return new HologramData(tag.getRenderTarget(), tag.getReceiverID(), Vec3.ZERO, BlockPos.ZERO, false);
+            return d == null ? new HologramData(tag.getSoloRender(), tag.getReceiverID(), BlockPos.ZERO, false) : d.generateInformationByName(tag.getSoloRender(), tag.getReceiverID());
         });
     }
 
@@ -77,8 +78,6 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
 
         if (model instanceof HologramModel) return;
         if (mc.player == entity && mc.options.getCameraType().isFirstPerson()) return;
-        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null)
-//            ModelUtil.smartLerpArmsRadians(entity, hand, model, 1, 0, 0, 0, MathUtil.toRadians(-145), 0, 0);
-            ModelUtil.moveHoldingArm(entity, hand, model, 1, MathUtil.toRadians(-145), 0, 0);
+        if (!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null) ModelUtil.moveHoldingArm(entity, hand, model, 1, MathUtil.toRadians(-145), 0, 0);
     }
 }
