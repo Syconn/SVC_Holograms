@@ -1,15 +1,28 @@
 package mod.syconn.svc.network.packets.server;
 
+//? if >=1.21.1 {
+import mod.syconn.svc.utils.Constants;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? } else {
+/*import mod.syconn.svc.network.packets.client.RequestedHologramPacket;
+import mod.syconn.svc.server.savedData.HologramNetwork;
+import mod.syconn.svc.server.savedData.extra.CallData;
+import java.util.function.Supplier;
+import mod.syconn.svc.utils.generic.NBTUtil;
+import net.minecraft.network.FriendlyByteBuf;
+*///? }
 import dev.architectury.networking.NetworkManager;
 import mod.syconn.svc.server.ServerTextureUploadHandler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.function.Supplier;
-
-public class TextureUploadPacket {
+//? if 1.20.1 {
+/*public class TextureUploadPacket {
 
     private final String imageId;
     private final byte[] data;
@@ -45,4 +58,27 @@ public class TextureUploadPacket {
             }
         });
     }
+    *///? } else {
+public record TextureUploadPacket(String imageId, byte[] data, int chunkIndex, int totalChunks) implements CustomPacketPayload {
+    public static final int MAX_CHUNK_SIZE = 30_000;
+    public static final int MAX_ID_LENGTH = 128;
+
+    public static final CustomPacketPayload.Type<TextureUploadPacket> TYPE = new CustomPacketPayload.Type<>(Constants.withId("texture_upload_packet"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, TextureUploadPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(MAX_ID_LENGTH), TextureUploadPacket::imageId,
+            ByteBufCodecs.byteArray(MAX_CHUNK_SIZE),  TextureUploadPacket::data, ByteBufCodecs.VAR_INT, TextureUploadPacket::chunkIndex, ByteBufCodecs.VAR_INT, TextureUploadPacket::totalChunks, TextureUploadPacket::new);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(TextureUploadPacket packet, NetworkManager.PacketContext context) {
+        context.queue(() -> {
+            if (context.getPlayer() instanceof ServerPlayer sp) {
+                if (ServerTextureUploadHandler.allowedToUpload(sp)) ServerTextureUploadHandler.receiveChunk(sp, packet.imageId, packet.data, packet.chunkIndex, packet.totalChunks);
+                else sp.sendSystemMessage(Component.literal("Failed to Upload, Missing Permission").withStyle(ChatFormatting.RED));
+            }
+        });
+    }
+    //? }
 }

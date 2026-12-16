@@ -24,7 +24,10 @@ public class HologramBufferSource implements MultiBufferSource {
 
     private RenderType convertRenderType(RenderType renderType) {
         Matcher matcher = Pattern.compile("Optional\\[(.*?)\\]").matcher(renderType.toString());
-        if (matcher.find()) return RenderType.entityTranslucentCull(new ResourceLocation(matcher.group(1)));
+        //? if 1.20.1
+        //if (matcher.find()) return RenderType.entityTranslucentCull(new ResourceLocation(matcher.group(1)));
+        //? if >=1.21.1
+        if (matcher.find()) return RenderType.entityTranslucentCull(ResourceLocation.withDefaultNamespace(matcher.group(1)));
         else return renderType;
     }
 }

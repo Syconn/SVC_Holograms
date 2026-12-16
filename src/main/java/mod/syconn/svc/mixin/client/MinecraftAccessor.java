@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Environment(EnvType.CLIENT)
 public interface MinecraftAccessor {
 
-    @Accessor("pausePartialTick")
+    //? if 1.20.1 {
+    /*@Accessor("pausePartialTick")
     float getPausedTickDelta();
+    *///? }
 }

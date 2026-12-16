@@ -11,7 +11,8 @@ public class HologramVertexConsumer implements VertexConsumer {
         this.delegate = delegate;
     }
 
-    @Override
+    //? if 1.20.1 {
+    /*@Override
     public @NotNull VertexConsumer vertex(double x, double y, double z) {
         return delegate.vertex(x, y, z);
     }
@@ -60,4 +61,60 @@ public class HologramVertexConsumer implements VertexConsumer {
     public void unsetDefaultColor() {
         delegate.unsetDefaultColor();
     }
+    *///? } else {
+    @Override
+    public @NotNull VertexConsumer addVertex(float x, float y, float z) {
+        this.delegate.addVertex(x, y, z);
+        return this;
+    }
+
+    @Override
+    public @NotNull VertexConsumer setColor(int r, int g, int b, int a) {
+        float tintR = 0.05F;
+        float tintG = 0.2F;
+        float tintB = 0.4F;
+
+        r = (int)(r * tintR);
+        g = (int)(g * tintG);
+        b = (int)(b * tintB);
+        a = Math.min(a, 127);
+
+        delegate.setColor(r, g, b, a);
+        return this;
+    }
+
+    @Override
+    public @NotNull VertexConsumer setUv(float u, float v) {
+        delegate.setUv(u, v);
+        return this;
+    }
+
+    @Override
+    public @NotNull VertexConsumer setUv1(int u, int v) {
+        return this.delegate.setUv1(u, v);
+    }
+
+    @Override
+    public @NotNull VertexConsumer setUv2(int u, int v) {
+        return this.delegate.setUv2(u, v);
+    }
+
+    @Override
+    public @NotNull VertexConsumer setOverlay(int overlay) {
+        delegate.setOverlay(overlay);
+        return this;
+    }
+
+    @Override
+    public @NotNull VertexConsumer setLight(int light) {
+        delegate.setLight(light);
+        return this;
+    }
+
+    @Override
+    public @NotNull VertexConsumer setNormal(float x, float y, float z) {
+        delegate.setNormal(x, y, z);
+        return this;
+    }
+    //? }
 }

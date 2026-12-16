@@ -19,7 +19,7 @@ import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
-import mod.syconn.svc.utils.item.HologramTag;
+import mod.syconn.svc.utils.item.HologramComponent;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -45,7 +45,9 @@ public class SVCClient {
 
         ClientLifecycleEvent.CLIENT_SETUP.register(SVCClient::setupEvent);
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(SVCClient::onClientJoin);
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientLightTracker.clear());
         ClientTickEvent.CLIENT_PRE.register(SVCClient::playerTickEvent);
+        ClientLifecycleEvent.CLIENT_LEVEL_LOAD.register(level -> ClientLightTracker.clearNoRelight());
     }
 
     private static void setupEvent(Minecraft minecraft) {
@@ -96,7 +98,7 @@ public class SVCClient {
     private static boolean activeSound(Player player) {
         for (var type : InteractionHand.values()) {
             if (player.getItemInHand(type).getItem() instanceof HoloProjectorItem) {
-                var tag = HologramTag.getOrCreate(player.getItemInHand(type));
+                var tag = HologramComponent.getOrCreate(player.getItemInHand(type));
                 if ((!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null)) return true;
             }
         }
@@ -104,8 +106,12 @@ public class SVCClient {
     }
 
     public static float getTickDelta() {
-        var mc = Minecraft.getInstance();
+        //? if 1.20.1 {
+        /*var mc = Minecraft.getInstance();
         if (mc.isPaused()) return ((MinecraftAccessor) mc).getPausedTickDelta();
         return mc.getFrameTime();
+        *///? } else {
+        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        //? }
     }
 }

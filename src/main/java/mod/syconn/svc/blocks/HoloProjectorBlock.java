@@ -1,5 +1,7 @@
 package mod.syconn.svc.blocks;
 
+//? if >=1.21.1
+import com.mojang.serialization.MapCodec;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import dev.architectury.utils.GameInstance;
@@ -23,13 +25,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
-import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -55,6 +54,15 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
         super(Properties.of().noCollission().strength(0.5F).lightLevel(state -> state.getValue(ACTIVE) ? 10 : 0));
         this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, false).setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL));
     }
+
+    //? if >=1.21.1 {
+    public static final MapCodec<HoloProjectorBlock> CODEC = simpleCodec(prop -> new HoloProjectorBlock());
+
+    @Override
+    protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
+    //? }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -101,7 +109,10 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
     }
 
     @Override
-    public @NotNull InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    //? if 1.20.1
+    //public @NotNull InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    //? if >=1.21.1
+    protected InteractionResult useWithoutItem(BlockState state, Level pLevel, BlockPos pPos, Player player, BlockHitResult hitResult) {
         if (pLevel.isClientSide) {
             EnvExecutor.runInEnv(Env.CLIENT, () -> () -> GameInstance.getClient().setScreen(ClientHooks.createHologramScreen(pPos, null)));
             return InteractionResult.SUCCESS;

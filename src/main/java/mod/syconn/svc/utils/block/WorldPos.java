@@ -12,13 +12,16 @@ import net.minecraft.world.phys.Vec3;
 public record WorldPos(ResourceKey<Level> level, BlockPos pos) {
 
     public static WorldPos from(CompoundTag tag) {
-        return new WorldPos(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(tag.getString("level"))), NbtUtils.readBlockPos(tag.getCompound("pos")));
+        //? if 1.20.1
+        //return new WorldPos(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(tag.getString("level"))), NbtUtils.readBlockPos(tag.getCompound("pos")));
+        //? if >=1.21.1
+        return new WorldPos(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("level"))), NbtUtils.readBlockPos(tag, "pos").orElse(BlockPos.ZERO));
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof WorldPos wp) {
-            return wp.level.equals(this.level) && wp.pos.equals(this.pos);
+        if (obj instanceof WorldPos(ResourceKey<Level> level1, BlockPos pos1)) {
+            return level1.equals(this.level) && pos1.equals(this.pos);
         }
         return false;
     }

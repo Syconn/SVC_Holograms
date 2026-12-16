@@ -93,13 +93,15 @@ public class NBTUtil {
         return NBTUtil.convert(t -> t.putUUID("id", uuid));
     }
 
-    public static ResourceLocation getResourceLocation(CompoundTag tag) {
+    //? if 1.20.1 {
+    /*public static ResourceLocation getResourceLocation(CompoundTag tag) {
         return new ResourceLocation(tag.getString("resourceLocation"));
     }
 
     public static CompoundTag putResourceLocation(ResourceLocation location) {
         return NBTUtil.convert(t -> t.putString("resourceLocation", location.toString()));
     }
+    *///? }
 
     public static UUID getUUID(CompoundTag tag) {
         return tag.getUUID("id");

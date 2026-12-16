@@ -1,5 +1,8 @@
 package mod.syconn.svc.blockentity;
 
+//? if >=1.21.1
+import net.minecraft.core.HolderLookup;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -16,13 +19,22 @@ public abstract class SyncedBlockEntity extends BlockEntity {
 
     @Override
     @NotNull
-    public CompoundTag getUpdateTag() {
+    //? if 1.20.1
+    //public CompoundTag getUpdateTag() {
+    //? if >=1.21.1
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag compoundTag = new CompoundTag();
-        this.saveSyncData(compoundTag);
+        //? if 1.20.1
+        //this.saveSyncData(compoundTag);
+        //? if >=1.21.1
+        this.saveSyncData(compoundTag, registries);
         return compoundTag;
     }
 
-    protected abstract void saveSyncData(CompoundTag tag);
+    //? if 1.20.1
+    //protected abstract void saveSyncData(CompoundTag tag);
+    //? if >=1.21.1
+    protected abstract void saveSyncData(CompoundTag tag, HolderLookup.Provider registries);
 
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

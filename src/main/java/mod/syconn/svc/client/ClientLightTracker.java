@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.lighting.BlockLightEngine;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,9 +40,19 @@ public class ClientLightTracker { // TODO untested
         return 0;
     }
 
+    public static void clear() {
+        var positions = new ArrayList<>(LIT.values());
+        LIT.clear();
+        for (long p : positions) relight(p);
+    }
+
     private static void relight(long packed) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         level.getChunkSource().getLightEngine().checkBlock(BlockPos.of(packed));
+    }
+
+    public static void clearNoRelight() {
+        LIT.clear();
     }
 }

@@ -40,7 +40,10 @@ public class ScrollerWidget extends AbstractWidget implements IWidgetComponent {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    //? if 1.20.1
+    //public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    //? if >=1.21.1
+    public boolean mouseScrolled(double d, double e, double f, double delta) {
         if (!this.canScroll.apply(this)) return false;
         else {
             this.scrollOffs = this.subtractInputFromScroll(this.scrollOffs, delta);

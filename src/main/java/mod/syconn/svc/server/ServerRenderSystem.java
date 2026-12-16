@@ -1,9 +1,10 @@
 package mod.syconn.svc.server;
 
-import mod.syconn.svc.network.Network;
+import dev.architectury.networking.NetworkManager;
 import mod.syconn.svc.network.packets.client.RenderTargetPacket;
 import mod.syconn.svc.network.packets.client.TextureSyncPacket;
 import mod.syconn.svc.server.savedData.HologramNetwork;
+import mod.syconn.svc.utils.entity.RenderTargetInfo;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +38,7 @@ public class ServerRenderSystem {
             for (int i = 0; i < totalChunks; i++) {
                 int start = i * chunkSize, end = Math.min(start + chunkSize, bytes.length);
                 var chunk = Arrays.copyOfRange(bytes, start, end);
-                Network.CHANNEL.sendToPlayer(target, new TextureSyncPacket(imageId, chunk, i, totalChunks));
+                NetworkManager.sendToPlayer(target, new TextureSyncPacket(imageId, chunk, i, totalChunks));
             }
         } catch (IOException e) {
             System.out.println("Failed to read texture for {" + imageId + "} " + e);
@@ -45,7 +46,10 @@ public class ServerRenderSystem {
     }
 
     private void sendPayload(@NotNull ServerPlayer player, @NotNull Entity target) {
-        Network.CHANNEL.sendToPlayer(player, new RenderTargetPacket(target));
+        //? if 1.20.1
+        //NetworkManager.sendToPlayer(player, new RenderTargetPacket(target));
+        //? if >=1.21.1
+        NetworkManager.sendToPlayer(player, new RenderTargetPacket(new RenderTargetInfo(target)));
     }
 
     private void sendPayloads(MinecraftServer server) {

@@ -68,6 +68,15 @@ if (mod.isForge) {
 stonecutter {
     replacements {
         string {
+            direction = eval(current.version, ">=1.21.1")
+            replace("Network.CHANNEL.sendToPlayer", "NetworkManager.sendToPlayer")
+            replace("Network.CHANNEL.sendToServer", "NetworkManager.sendToServer")
+            replace("mod.syconn.svc.network.Network", "dev.architectury.networking.NetworkManager")
+            replace("mod.syconn.svc.utils.item.HologramTag", "mod.syconn.svc.utils.item.HologramComponent")
+            replace("HologramTag", "HologramComponent")
+            exclude("mod/syconn/svc/SVC.java")
+        }
+        string {
             direction = eval(current.version, ">=1.21.11")
             replace("ResourceLocation", "Identifier")
             replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
