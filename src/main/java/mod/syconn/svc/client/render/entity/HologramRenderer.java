@@ -396,9 +396,10 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
         var bl3 = minecraft.shouldEntityAppearGlowing(entity);
         var renderType = this.getRenderType(entity, bl, bl2, bl3);
         if (renderType != null) {
-            VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
+            var vertexConsumer = buffer.getBuffer(renderType);
             int n = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, n, bl2 ? 654311423 : -1);
+            float r = SVCConfig.tintHologram ? tintR : 1f, gr = SVCConfig.tintHologram ? tintG : 1f, b = SVCConfig.tintHologram ? tintB : 1f;
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, n, FastColor.ARGB32.colorFromFloat( bl2 ? 0.15F : this.data.getAlphaPulse(partialTicks) - 0.2f, r, gr, b));
         }
 
         if (!entity.isSpectator()) for (var renderLayer : this.layers) renderLayer.render(poseStack, buffer, packedLight, entity, m, l, partialTicks, k, h, j);
