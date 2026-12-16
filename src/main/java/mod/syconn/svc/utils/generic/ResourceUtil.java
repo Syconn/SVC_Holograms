@@ -130,7 +130,6 @@ public class ResourceUtil {
     }
 
     public static void registerServerTexture(String id, DynamicTexture texture) {
-        System.out.println(id);
         if (!SERVER_TEXTURE_CACHE.containsKey(id.toLowerCase())) SERVER_TEXTURE_CACHE.put(id.toLowerCase(), GameInstance.getClient().getTextureManager().register(id.toLowerCase(), texture));
     }
 

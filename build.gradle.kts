@@ -57,6 +57,14 @@ loom {
             mixinConfigs("${mod.id}.mixins.json")
         }
     }
+    runs {
+        create("client2") {
+            client()
+            name = "Client 2"
+            programArgs("--username", "Dev2")
+            ideConfigGenerated(stonecutter.current.isActive)
+        }
+    }
 }
 
 if (mod.isForge) {
