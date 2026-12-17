@@ -1,10 +1,25 @@
-Port 1.21.11 | 26.1.2
+26.1.2 - 26.3
 
-Add Updater
-WIKI
+Update WIKI
 
 Provide Chair?
 Data System (Prevent Holographic effect, armor, items, entities, specific, all)
 API and Multi Entity (Added Custom Item, Armor, Render Settings)
-Support Other Mods that break it: Essentials, Figura
-- Idea Essential Work around pull texture from SkullBlock Anyway?
+
+Changelog
+- Fixed sound playing after breaking block
+- Update Tracker
+- Updated Call menu so cleaner for own user calls
+- Essentials Crash Fix
+- Configuration Options
+- New Menu keybinding
+- Optimized Effect Rendering
+- Added Server Texture Screen
+- Server Texture Locations, /serverconfig/svc/skins, svc/skins
+- Add _slim to make uploaded textures slim
+- Commands to upload textures /svc
+- Hologram Projectors now glow on render, via Blockstate
+- Fixed Bug Rendering Hologram in Players back
+- Improved Tint Rendering
+- Updates Sound Subtitles
+- Holograms now give off lighting

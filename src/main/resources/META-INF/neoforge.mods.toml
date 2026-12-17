@@ -1,0 +1,52 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+issueTrackerURL = "https://github.com/Syconn/SVC_Holograms/issues"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "svc"
+version = "${version}"
+displayName = "SVC Holograms"
+authors = "Syconn"
+description = '''
+A mod that add the Holographic Communicators from Syconn's Star Wars Mod and adds support for Simple Voice Chat Mod.
+'''
+#logoFile = ""
+
+[[dependencies.svc]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.svc]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.svc]]
+modId = "architectury"
+type = "required"
+versionRange = "[13.0.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.svc]]
+modId="voicechat"
+type="optional"
+versionRange="[1.21.1-2.6.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.svc]]
+modId="midnightlib"
+mandatory=false
+versionRange="[${midnight},)"
+ordering="AFTER"
+side="BOTH"
+
+[[mixins]]
+config = "svc.mixins.json"

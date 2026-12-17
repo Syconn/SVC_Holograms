@@ -23,6 +23,7 @@ Requirements:
 Optionally requirement for voice chat:
 
 - Simple Voice Chat
+- MidnightLib
 
 ## Supported Loaders
 
