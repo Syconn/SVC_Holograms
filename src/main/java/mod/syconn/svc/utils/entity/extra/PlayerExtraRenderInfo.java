@@ -1,8 +1,9 @@
 package mod.syconn.svc.utils.entity.extra;
 
+//? if >=1.21.1
+//import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,30 +32,30 @@ public class PlayerExtraRenderInfo extends LivingEntityExtraRenderInfo {
 
     @Override
     //? if 1.20.1
-    //public void getInfoClientSide(FriendlyByteBuf buffer) {
+    public void getInfoClientSide(FriendlyByteBuf buffer) {
     //? if 1.21.1
-    public void getInfoClientSide(RegistryFriendlyByteBuf buffer) {
+    //public void getInfoClientSide(RegistryFriendlyByteBuf buffer) {
         super.getInfoClientSide(buffer);
         int armorCount = buffer.readInt();
         for (var i = 0; i < armorCount; i++) {
             //? if 1.20.1
-            //var stack = buffer.readItem();
+            var stack = buffer.readItem();
             //? if >1.20.1
-            var stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+            //var stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             armor.set(i, stack);
         }
     }
 
     @Override
             //? if 1.20.1
-    //public void encodeInfoServerSide(FriendlyByteBuf buffer) {
+    public void encodeInfoServerSide(FriendlyByteBuf buffer) {
             //? if 1.21.1
-    public void encodeInfoServerSide(RegistryFriendlyByteBuf buffer) {
+    //public void encodeInfoServerSide(RegistryFriendlyByteBuf buffer) {
         super.encodeInfoServerSide(buffer);
         buffer.writeInt(armor.size());
         //? if 1.20.1
-        //for (var stack : armor) buffer.writeItem(stack);
+        for (var stack : armor) buffer.writeItem(stack);
         //? if >=1.21.1
-        for (ItemStack stack : armor) ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
+        //for (ItemStack stack : armor) ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
     }
 }

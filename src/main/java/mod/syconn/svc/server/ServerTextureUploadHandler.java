@@ -2,7 +2,7 @@ package mod.syconn.svc.server;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.compat.midnight.SVCConfig;
-import dev.architectury.networking.NetworkManager;
+import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.client.TextureSyncPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -98,7 +98,7 @@ public class ServerTextureUploadHandler {
                 int start = i * chunkSize;
                 int end = Math.min(start + chunkSize, pngBytes.length);
                 byte[] chunk = Arrays.copyOfRange(pngBytes, start, end);
-                NetworkManager.sendToPlayer(p, new TextureSyncPacket(imageId, chunk, i, totalChunks));
+                Network.CHANNEL.sendToPlayer(p, new TextureSyncPacket(imageId, chunk, i, totalChunks));
             }
         }
     }

@@ -19,7 +19,7 @@ import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
-import mod.syconn.svc.utils.item.HologramComponent;
+import mod.syconn.svc.utils.item.HologramTag;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -98,7 +98,7 @@ public class SVCClient {
     private static boolean activeSound(Player player) {
         for (var type : InteractionHand.values()) {
             if (player.getItemInHand(type).getItem() instanceof HoloProjectorItem) {
-                var tag = HologramComponent.getOrCreate(player.getItemInHand(type));
+                var tag = HologramTag.getOrCreate(player.getItemInHand(type));
                 if ((!tag.getSoloRender().isEmpty() || tag.getRenderTarget() != null)) return true;
             }
         }
@@ -107,11 +107,11 @@ public class SVCClient {
 
     public static float getTickDelta() {
         //? if 1.20.1 {
-        /*var mc = Minecraft.getInstance();
+        var mc = Minecraft.getInstance();
         if (mc.isPaused()) return ((MinecraftAccessor) mc).getPausedTickDelta();
         return mc.getFrameTime();
-        *///? } else {
-        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-        //? }
+        //? } else {
+        /*return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        *///? }
     }
 }

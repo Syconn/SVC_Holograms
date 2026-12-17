@@ -13,18 +13,18 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 //? if 1.20.1 {
-/*public class HologramComponent {
+public class HologramTag {
 
     private static final String ID = "hologramData";
     private final UUID receiverID;
     private @Nullable UUID renderTarget;
     private String soloRender = "";
 
-    public HologramComponent() {
+    public HologramTag() {
         this.receiverID = UUID.randomUUID();
     }
 
-    public HologramComponent(CompoundTag tag) {
+    public HologramTag(CompoundTag tag) {
         this.receiverID = tag.hasUUID("receiverID") ? tag.getUUID("receiverID") : UUID.randomUUID();
         this.renderTarget = NBTUtil.getNullable(tag.getCompound("renderTarget"), NBTUtil::getUUID);
         this.soloRender = tag.getString("soloRender");
@@ -87,24 +87,24 @@ import java.util.function.Consumer;
         return tag;
     }
 
-    public static HologramComponent getOrCreate(ItemStack stack) {
-        var tag = !stack.getOrCreateTag().contains(ID) ? create() : new HologramComponent(stack.getOrCreateTag().getCompound(ID));
+    public static HologramTag getOrCreate(ItemStack stack) {
+        var tag = !stack.getOrCreateTag().contains(ID) ? create() : new HologramTag(stack.getOrCreateTag().getCompound(ID));
         if (!stack.getOrCreateTag().contains(ID)) tag.change(stack);
         return tag;
     }
 
-    public static void update(ItemStack stack, Consumer<HologramComponent> consumer) {
+    public static void update(ItemStack stack, Consumer<HologramTag> consumer) {
         var tag = getOrCreate(stack);
         consumer.accept(tag);
         tag.change(stack);
     }
 
-    private static HologramComponent create() {
-        return new HologramComponent();
+    private static HologramTag create() {
+        return new HologramTag();
     }
 
     public void change(ItemStack stack) {
         stack.getOrCreateTag().put(ID, save());
     }
 }
-*///? }
+//? }

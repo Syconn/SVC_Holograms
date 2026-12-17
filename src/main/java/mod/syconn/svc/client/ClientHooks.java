@@ -2,7 +2,7 @@ package mod.syconn.svc.client;
 
 import mod.syconn.svc.client.screen.HologramScreen;
 import mod.syconn.svc.client.sounds.BlockHoloProjectorSoundInstance;
-import dev.architectury.networking.NetworkManager;
+import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.server.TextureUploadPacket;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ public class ClientHooks {
             for (int i = 0; i < totalChunks; i++) {
                 int start = i * chunkSize, end = Math.min(start + chunkSize, bytes.length);
                 var chunk = Arrays.copyOfRange(bytes, start, end);
-                NetworkManager.sendToServer(new TextureUploadPacket(localFile.getFileName().toString(), chunk, i, totalChunks));
+                Network.CHANNEL.sendToServer(new TextureUploadPacket(localFile.getFileName().toString(), chunk, i, totalChunks));
             }
         } catch (IOException e) {
             System.out.println("Failed to read local texture file" + e);

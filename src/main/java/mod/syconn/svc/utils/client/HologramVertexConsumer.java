@@ -12,7 +12,7 @@ public class HologramVertexConsumer implements VertexConsumer {
     }
 
     //? if 1.20.1 {
-    /*@Override
+    @Override
     public @NotNull VertexConsumer vertex(double x, double y, double z) {
         return delegate.vertex(x, y, z);
     }
@@ -61,8 +61,8 @@ public class HologramVertexConsumer implements VertexConsumer {
     public void unsetDefaultColor() {
         delegate.unsetDefaultColor();
     }
-    *///? } else {
-    @Override
+    //? } else {
+    /*@Override
     public @NotNull VertexConsumer addVertex(float x, float y, float z) {
         this.delegate.addVertex(x, y, z);
         return this;
@@ -116,5 +116,5 @@ public class HologramVertexConsumer implements VertexConsumer {
         delegate.setNormal(x, y, z);
         return this;
     }
-    //? }
+    *///? }
 }

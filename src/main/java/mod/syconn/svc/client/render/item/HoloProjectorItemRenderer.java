@@ -1,6 +1,6 @@
 package mod.syconn.svc.client.render.item;
 
-import mod.syconn.svc.utils.item.HologramComponent;
+import mod.syconn.svc.utils.item.HologramTag;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.utils.GameInstance;
@@ -44,7 +44,7 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
     }
 
     private void renderDirect(ItemStack stack, ItemDisplayContext renderMode, PoseStack poseStack, MultiBufferSource bufferSource) {
-        var tag = HologramComponent.getOrCreate(stack);
+        var tag = HologramTag.getOrCreate(stack);
         var hologramData = getHologramData(tag);
         if (spin > 360) spin = 0;
         if (!tag.getSoloRender().isEmpty()) this.spin += 0.25f;
@@ -63,7 +63,7 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
         } else RENDERER.remove(tag.getReceiverID());
     }
 
-    private HologramData getHologramData(HologramComponent tag) {
+    private HologramData getHologramData(HologramTag tag) {
         return RENDERER.compute(tag.getReceiverID(), (_u, d) -> {
             if (d != null && ((Objects.equals(d.getProfile().getName(), tag.getSoloRender()) && !tag.getSoloRender().isEmpty()) || (d.getProfile().getName() != null && d.getProfile().getId().equals(tag.getRenderTarget())))) return d;
             if (tag.getRenderTarget() != null) return new HologramData(tag.getRenderTarget(), tag.getReceiverID(), Vec3.ZERO, BlockPos.ZERO, false);
@@ -74,7 +74,7 @@ public class HoloProjectorItemRenderer implements IModifiedItemRenderer, IModifi
     @Override
     public void modifyPose(LivingEntity entity, InteractionHand hand, ItemStack stack, HumanoidModel<? extends LivingEntity> model, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float tickDelta) {
         var mc = GameInstance.getClient();
-        var tag = HologramComponent.getOrCreate(stack);
+        var tag = HologramTag.getOrCreate(stack);
 
         if (model instanceof HologramModel) return;
         if (mc.player == entity && mc.options.getCameraType().isFirstPerson()) return;

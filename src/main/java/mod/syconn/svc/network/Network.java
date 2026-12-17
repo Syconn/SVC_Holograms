@@ -1,17 +1,17 @@
 package mod.syconn.svc.network;
 
 //? if 1.20.1 {
-/*import dev.architectury.networking.NetworkChannel;
+import dev.architectury.networking.NetworkChannel;
 import mod.syconn.svc.utils.Constants;
-*///? } else {
-import dev.architectury.networking.NetworkManager;
+//? } else {
+/*import mod.syconn.svc.network.Network;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-//? }
+*///? }
 import mod.syconn.svc.network.packets.client.MessagePlayerPacket;
 import mod.syconn.svc.network.packets.client.RenderTargetPacket;
 import mod.syconn.svc.network.packets.client.RequestedHologramPacket;
@@ -24,7 +24,7 @@ import mod.syconn.svc.network.packets.server.TextureUploadPacket;
 public class Network {
 
     //? if 1.20.1 {
-    /*public static final NetworkChannel CHANNEL = NetworkChannel.create(Constants.withId("network"));
+    public static final NetworkChannel CHANNEL = NetworkChannel.create(Constants.withId("network"));
 
     public static void init() {
         CHANNEL.register(TextureUploadPacket.class, TextureUploadPacket::encode, TextureUploadPacket::new, TextureUploadPacket::apply);
@@ -36,8 +36,8 @@ public class Network {
         CHANNEL.register(RenderTargetPacket.class, RenderTargetPacket::encode, RenderTargetPacket::new, RenderTargetPacket::apply);
         CHANNEL.register(TextureSyncPacket.class, TextureSyncPacket::encode, TextureSyncPacket::new, TextureSyncPacket::apply);
     }
-    *///? } else {
-    public static void init() {
+    //? } else {
+    /*public static void init() {
         // S2C Packets
         registerS2C(RequestedHologramPacket.TYPE, RequestedHologramPacket.STREAM_CODEC, RequestedHologramPacket::handle);
         registerS2C(MessagePlayerPacket.TYPE, MessagePlayerPacket.STREAM_CODEC, MessagePlayerPacket::handle);
@@ -59,5 +59,5 @@ public class Network {
         if (Platform.getEnvironment() == Env.CLIENT) NetworkManager.registerReceiver(NetworkManager.s2c(), id, codec, receiver);
         else NetworkManager.registerS2CPayloadType(id, codec);
     }
-    //? }
+    *///? }
 }

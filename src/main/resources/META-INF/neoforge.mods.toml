@@ -41,7 +41,7 @@ versionRange="[1.21.1-2.6.0,)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.hero]]
+[[dependencies.svc]]
 modId="midnightlib"
 mandatory=false
 versionRange="[${midnight},)"

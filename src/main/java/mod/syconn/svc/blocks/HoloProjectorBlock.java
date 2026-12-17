@@ -1,7 +1,7 @@
 package mod.syconn.svc.blocks;
 
 //? if >=1.21.1
-import com.mojang.serialization.MapCodec;
+//import com.mojang.serialization.MapCodec;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import dev.architectury.utils.GameInstance;
@@ -56,13 +56,13 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
     }
 
     //? if >=1.21.1 {
-    public static final MapCodec<HoloProjectorBlock> CODEC = simpleCodec(prop -> new HoloProjectorBlock());
+    /*public static final MapCodec<HoloProjectorBlock> CODEC = simpleCodec(prop -> new HoloProjectorBlock());
 
     @Override
     protected @NotNull MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return CODEC;
     }
-    //? }
+    *///? }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -110,9 +110,9 @@ public class HoloProjectorBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     @Override
     //? if 1.20.1
-    //public @NotNull InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    public @NotNull InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
     //? if >=1.21.1
-    protected InteractionResult useWithoutItem(BlockState state, Level pLevel, BlockPos pPos, Player player, BlockHitResult hitResult) {
+    //protected InteractionResult useWithoutItem(BlockState state, Level pLevel, BlockPos pPos, Player player, BlockHitResult hitResult) {
         if (pLevel.isClientSide) {
             EnvExecutor.runInEnv(Env.CLIENT, () -> () -> GameInstance.getClient().setScreen(ClientHooks.createHologramScreen(pPos, null)));
             return InteractionResult.SUCCESS;

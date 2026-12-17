@@ -30,7 +30,7 @@ public class GraphicsUtil {
         int pMaxY = y + height;
         Matrix4f matrix4f = graphics.pose().last().pose();
         //? if 1.20.1 {
-        /*BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
+        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -39,8 +39,8 @@ public class GraphicsUtil {
         bufferbuilder.vertex(matrix4f, (float)pMaxX, (float)pMaxY, (float)0).color(r, g, b, a).endVertex();
         bufferbuilder.vertex(matrix4f, (float)pMaxX, (float)y, (float)0).color(r, g, b, a).endVertex();
         BufferUploader.drawWithShader(bufferbuilder.end());
-        *///? } else {
-        RenderSystem.enableBlend();
+        //? } else {
+        /*RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         var buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         buffer.addVertex(matrix4f, (float) x, (float) y, (float) 0).setColor(r, g, b, a);
@@ -48,7 +48,7 @@ public class GraphicsUtil {
         buffer.addVertex(matrix4f, (float) pMaxX, (float) pMaxY, (float) 0).setColor(r, g, b, a);
         buffer.addVertex(matrix4f, (float) pMaxX, (float) y, (float) 0).setColor(r, g, b, a);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
-        //? }
+        *///? }
         RenderSystem.disableBlend();
     }
 

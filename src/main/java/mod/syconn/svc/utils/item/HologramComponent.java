@@ -1,7 +1,7 @@
 package mod.syconn.svc.utils.item;
 
 //? if >=1.21.1 {
-import com.mojang.serialization.Codec;
+/*import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.architectury.utils.GameInstance;
 import mod.syconn.svc.core.ModComponents;
@@ -19,15 +19,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
-public record HologramComponent(UUID receiverID, @Nullable UUID renderTarget, String soloRender) {
+public record HologramTag(UUID receiverID, @Nullable UUID renderTarget, String soloRender) {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, HologramComponent> STREAM_CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, HologramComponent::receiverID, ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC),
-            component -> Optional.ofNullable(component.renderTarget()), ByteBufCodecs.STRING_UTF8, HologramComponent::soloRender,
-            (receiverID, renderTarget, soloRender) -> new HologramComponent(receiverID, renderTarget.orElse(null), soloRender));
+    public static final StreamCodec<RegistryFriendlyByteBuf, HologramTag> STREAM_CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, HologramTag::receiverID, ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC),
+            component -> Optional.ofNullable(component.renderTarget()), ByteBufCodecs.STRING_UTF8, HologramTag::soloRender,
+            (receiverID, renderTarget, soloRender) -> new HologramTag(receiverID, renderTarget.orElse(null), soloRender));
 
-    public static final Codec<HologramComponent> CODEC = RecordCodecBuilder.create(instance -> instance.group(UUIDUtil.CODEC.fieldOf("receiver_id").forGetter(HologramComponent::receiverID),
+    public static final Codec<HologramTag> CODEC = RecordCodecBuilder.create(instance -> instance.group(UUIDUtil.CODEC.fieldOf("receiver_id").forGetter(HologramTag::receiverID),
             UUIDUtil.CODEC.optionalFieldOf("render_target").forGetter(component -> Optional.ofNullable(component.renderTarget())), Codec.STRING.fieldOf("solo_render")
-                    .forGetter(HologramComponent::soloRender)).apply(instance, (receiverID, renderTarget, soloRender) -> new HologramComponent(receiverID, renderTarget.orElse(null), soloRender)));
+                    .forGetter(HologramTag::soloRender)).apply(instance, (receiverID, renderTarget, soloRender) -> new HologramTag(receiverID, renderTarget.orElse(null), soloRender)));
 
     public static void serverHandling(Player player, boolean heldItem, ItemStack stack) {
         if (GameInstance.getServer() == null) return;
@@ -65,7 +65,7 @@ public record HologramComponent(UUID receiverID, @Nullable UUID renderTarget, St
                 if (legalCall) soloRender = "";
             } else renderTarget = null;
 
-            return new HologramComponent(component.receiverID, renderTarget, soloRender);
+            return new HologramTag(component.receiverID, renderTarget, soloRender);
         });
     }
 
@@ -81,16 +81,16 @@ public record HologramComponent(UUID receiverID, @Nullable UUID renderTarget, St
         return renderTarget;
     }
 
-    public static HologramComponent getOrCreate(ItemStack stack) {
+    public static HologramTag getOrCreate(ItemStack stack) {
         return stack.getOrDefault(ModComponents.HOLOGRAM_COMPONENT.get(), create());
     }
 
-    private static HologramComponent create() {
-        return new HologramComponent(UUID.randomUUID(), null, "");
+    private static HologramTag create() {
+        return new HologramTag(UUID.randomUUID(), null, "");
     }
 
-    public static void update(ItemStack stack, UnaryOperator<HologramComponent> function) {
+    public static void update(ItemStack stack, UnaryOperator<HologramTag> function) {
         stack.update(ModComponents.HOLOGRAM_COMPONENT.get(), create(), function);
     }
 }
-//? }
+*///? }

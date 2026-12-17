@@ -1,20 +1,21 @@
 package mod.syconn.svc.network.packets.server;
 
 //? if >=1.21.1 {
-import mod.syconn.svc.utils.Constants;
+/*import mod.syconn.svc.utils.Constants;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-//? } else {
-/*import mod.syconn.svc.network.packets.client.RequestedHologramPacket;
+*///? } else {
+import dev.architectury.networking.NetworkManager;
+import mod.syconn.svc.network.packets.client.RequestedHologramPacket;
 import mod.syconn.svc.server.savedData.HologramNetwork;
 import mod.syconn.svc.server.savedData.extra.CallData;
 import java.util.function.Supplier;
 import mod.syconn.svc.utils.generic.NBTUtil;
 import net.minecraft.network.FriendlyByteBuf;
-*///? }
-import dev.architectury.networking.NetworkManager;
+//? }
+import mod.syconn.svc.network.Network;
 import mod.syconn.svc.server.ServerTextureUploadHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 //? if 1.20.1 {
-/*public class TextureUploadPacket {
+public class TextureUploadPacket {
 
     private final String imageId;
     private final byte[] data;
@@ -58,8 +59,8 @@ import net.minecraft.server.level.ServerPlayer;
             }
         });
     }
-    *///? } else {
-public record TextureUploadPacket(String imageId, byte[] data, int chunkIndex, int totalChunks) implements CustomPacketPayload {
+    //? } else {
+/*public record TextureUploadPacket(String imageId, byte[] data, int chunkIndex, int totalChunks) implements CustomPacketPayload {
     public static final int MAX_CHUNK_SIZE = 30_000;
     public static final int MAX_ID_LENGTH = 128;
 
@@ -80,5 +81,5 @@ public record TextureUploadPacket(String imageId, byte[] data, int chunkIndex, i
             }
         });
     }
-    //? }
+    *///? }
 }

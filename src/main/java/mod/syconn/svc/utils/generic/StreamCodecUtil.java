@@ -1,7 +1,7 @@
 package mod.syconn.svc.utils.generic;
 
 //? if >=1.21.1 {
-import io.netty.buffer.ByteBuf;
+/*import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
@@ -25,4 +25,4 @@ public class StreamCodecUtil {
         };
     }
 }
-//? }
+*///? }

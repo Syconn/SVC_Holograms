@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface MinecraftAccessor {
 
     //? if 1.20.1 {
-    /*@Accessor("pausePartialTick")
+    @Accessor("pausePartialTick")
     float getPausedTickDelta();
-    *///? }
+    //? }
 }

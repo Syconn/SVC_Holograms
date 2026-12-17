@@ -57,12 +57,13 @@ loom {
             mixinConfigs("${mod.id}.mixins.json")
         }
     }
+
+    // For Multiplayer Testing
     runs {
         create("client2") {
             client()
             name = "Client 2"
             programArgs("--username", "Dev2")
-            ideConfigGenerated(stonecutter.current.isActive)
         }
     }
 }
@@ -90,13 +91,19 @@ stonecutter {
             replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
             replace("location", "identifier")
         }
-        replacements {
-            string {
-                direction = mod.isForge || mod.isNeoforge
-                replace("import net.fabricmc.api.EnvType", "import net.minecraftforge.api.distmarker.Dist")
-                replace("import net.fabricmc.api.Environment", "import net.minecraftforge.api.distmarker.OnlyIn")
-                replace("@Environment(EnvType.CLIENT)", "@OnlyIn(Dist.CLIENT)")
-            }
+        string {
+            direction = mod.isForge || mod.isNeoforge
+            replace("@Environment(EnvType.CLIENT)", "@OnlyIn(Dist.CLIENT)")
+        }
+        string {
+            direction = mod.isForge
+            replace("import net.fabricmc.api.EnvType", "import net.minecraftforge.api.distmarker.Dist")
+            replace("import net.fabricmc.api.Environment", "import net.minecraftforge.api.distmarker.OnlyIn")
+        }
+        string {
+            direction = mod.isNeoforge
+            replace("import net.fabricmc.api.EnvType", "import net.neoforged.api.distmarker.Dist")
+            replace("import net.fabricmc.api.Environment", "import net.neoforged.api.distmarker.OnlyIn")
         }
     }
 }

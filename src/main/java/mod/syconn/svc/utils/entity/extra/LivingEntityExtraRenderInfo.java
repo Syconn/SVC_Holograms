@@ -1,11 +1,12 @@
 package mod.syconn.svc.utils.entity.extra;
 
+//? >=1.21.1
+//import net.minecraft.network.RegistryFriendlyByteBuf;
 import mod.syconn.svc.mixin.EntityAccess;
 import mod.syconn.svc.mixin.LivingEntityAccess;
 import mod.syconn.svc.utils.entity.HologramPlayer;
 import mod.syconn.svc.utils.interfaces.IExtraRenderInfo;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -79,14 +80,14 @@ public class LivingEntityExtraRenderInfo implements IExtraRenderInfo {
 
     @Override
     //? if 1.20.1 {
-    /*public void getInfoClientSide(FriendlyByteBuf buffer) {
+    public void getInfoClientSide(FriendlyByteBuf buffer) {
         this.mainHand = buffer.readItem();
         this.offHand = buffer.readItem();
-    *///? } else {
-    public void getInfoClientSide(RegistryFriendlyByteBuf buffer) {
+    //? } else {
+    /*public void getInfoClientSide(RegistryFriendlyByteBuf buffer) {
         this.mainHand = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
         this.offHand = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
-    //? }
+    *///? }
         this.fallFlying = buffer.readBoolean();
         this.pose = buffer.readEnum(Pose.class);
         this.yBodyRot = buffer.readFloat();
@@ -101,14 +102,14 @@ public class LivingEntityExtraRenderInfo implements IExtraRenderInfo {
 
     @Override
     //? if 1.20.1 {
-    /*public void encodeInfoServerSide(FriendlyByteBuf buffer) {
+    public void encodeInfoServerSide(FriendlyByteBuf buffer) {
         buffer.writeItem(this.mainHand);
         buffer.writeItem(this.offHand);
-    *///? } else {
-    public void encodeInfoServerSide(RegistryFriendlyByteBuf buffer) {
+    //? } else {
+    /*public void encodeInfoServerSide(RegistryFriendlyByteBuf buffer) {
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, this.mainHand);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, this.offHand);
-    //? }
+    *///? }
         buffer.writeBoolean(this.fallFlying);
         buffer.writeEnum(this.pose);
         buffer.writeFloat(this.yBodyRot);

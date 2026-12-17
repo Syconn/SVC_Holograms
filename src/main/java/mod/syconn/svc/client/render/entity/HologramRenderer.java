@@ -215,7 +215,7 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     }
 
     //? if 1.20.1 {
-    /*private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
+    private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
         vb.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
         vb.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
         vb.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
@@ -321,8 +321,8 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     public @NotNull ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
         return entity.getSkinTextureLocation();
     }
-    *///? } else {
-    private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
+    //? } else {
+    /*private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
         vb.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a);
         vb.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a);
         vb.addVertex(matrix, x3, y3, z3).setColor(r, g, b, a);
@@ -441,5 +441,5 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     public @NotNull ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
         return this.data.getSkin();
     }
-    //? }
+    *///? }
 }

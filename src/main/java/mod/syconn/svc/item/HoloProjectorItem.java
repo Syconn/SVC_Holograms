@@ -1,6 +1,6 @@
 package mod.syconn.svc.item;
 
-import mod.syconn.svc.utils.item.HologramComponent;
+import mod.syconn.svc.utils.item.HologramTag;
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;
 import dev.architectury.utils.GameInstance;
@@ -44,8 +44,8 @@ public class HoloProjectorItem extends BlockItem implements IItemExtensions {
         var held = entity instanceof LivingEntity le && (le.getItemInHand(InteractionHand.OFF_HAND).equals(stack) || le.getItemInHand(InteractionHand.MAIN_HAND).equals(stack));
         if (!level.isClientSide && entity instanceof Player p)
             //? if 1.20.1
-            //HologramComponent.update(stack, tag -> tag.serverHandling(p, held));
+            HologramTag.update(stack, tag -> tag.serverHandling(p, held));
             //? if >=1.21.1
-            HologramComponent.serverHandling(p, held, stack);
+            //HologramTag.serverHandling(p, held, stack);
     }
 }

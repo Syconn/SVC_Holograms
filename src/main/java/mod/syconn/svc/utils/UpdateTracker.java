@@ -110,9 +110,9 @@ public class UpdateTracker {
         @Override
         public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             //? if 1.20.1
-            //this.renderDirtBackground(guiGraphics);
+            this.renderDirtBackground(guiGraphics);
             //? if >=1.21.1
-            this.renderMenuBackground(guiGraphics);
+            //this.renderMenuBackground(guiGraphics);
             super.render(guiGraphics, mouseX, mouseY, partialTick);
 
             var mod = Platform.getMod(Constants.MOD);
