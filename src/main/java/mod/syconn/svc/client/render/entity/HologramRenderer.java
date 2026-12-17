@@ -26,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.CrossbowItem;
@@ -104,7 +105,7 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             var scale = this.data.getAnimationScale(partialTicks);
             poseStack.scale(scale, scale, scale);
             this.setModelProperties(player);
-            this.render(player, partialTicks, poseStack, buffer, packedLight);
+            this.render(player, player.getYRot(), partialTicks, poseStack, buffer, packedLight);
 
             if (SVCConfig.showScanLines) {
                 poseStack.pushPose();
@@ -156,21 +157,6 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
 
         poseStack.popPose();
     }
-
-    private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
-        vb.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
-        vb.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
-        vb.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
-        vb.vertex(matrix, x4, y4, z4).color(r, g, b, a).endVertex();
-    }
-
-    @Override
-    protected @Nullable RenderType getRenderType(@NotNull AbstractClientPlayer livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
-        return RenderType.entityTranslucentCull(this.data.getSkin() == null ? DefaultPlayerSkin.getDefaultSkin() : this.data.getSkin());
-    }
-
-    @Override
-    protected void renderNameTag(@NotNull AbstractClientPlayer entity, @NotNull Component displayName, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) { }
 
     private void setModelProperties(AbstractClientPlayer clientPlayer) {
         var playerModel = this.getModel();
@@ -227,6 +213,22 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
             return HumanoidModel.ArmPose.ITEM;
         }
     }
+
+    //? if 1.20.1 {
+    private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
+        vb.vertex(matrix, x1, y1, z1).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x2, y2, z2).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x3, y3, z3).color(r, g, b, a).endVertex();
+        vb.vertex(matrix, x4, y4, z4).color(r, g, b, a).endVertex();
+    }
+
+    @Override
+    protected @Nullable RenderType getRenderType(@NotNull AbstractClientPlayer livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
+        return RenderType.entityTranslucentCull(this.data.getSkin() == null ? DefaultPlayerSkin.getDefaultSkin() : this.data.getSkin());
+    }
+
+    @Override
+    protected void renderNameTag(@NotNull AbstractClientPlayer entity, @NotNull Component displayName, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) { }
 
     public void render(AbstractClientPlayer player, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
@@ -319,4 +321,125 @@ public class HologramRenderer extends LivingEntityRenderer<AbstractClientPlayer,
     public @NotNull ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
         return entity.getSkinTextureLocation();
     }
+    //? } else {
+    /*private void quad(VertexConsumer vb, Matrix4f matrix, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a) {
+        vb.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a);
+        vb.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a);
+        vb.addVertex(matrix, x3, y3, z3).setColor(r, g, b, a);
+        vb.addVertex(matrix, x4, y4, z4).setColor(r, g, b, a);
+    }
+
+    @Override
+    protected @Nullable RenderType getRenderType(AbstractClientPlayer livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
+        return RenderType.entityTranslucent(this.data.getSkin() == null ? DefaultPlayerSkin.getDefaultTexture() : this.data.getSkin());
+    }
+
+    @Override
+    protected void renderNameTag(AbstractClientPlayer entity, Component displayName, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float partialTick) { }
+
+    public void render(AbstractClientPlayer entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        this.model.attackTime = this.getAttackAnim(entity, partialTicks);
+        this.model.riding = entity.isPassenger();
+        this.model.young = entity.isBaby();
+        var f = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
+        var g = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
+        var h = g - f;
+        if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity livingEntity) {
+            f = Mth.rotLerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
+            h = g - f;
+            var i = Mth.wrapDegrees(h);
+            if (i < -85.0F) i = -85.0F;
+            if (i >= 85.0F) i = 85.0F;
+            f = g - i;
+            if (i * i > 2500.0F) f += i * 0.2F;
+            h = g - f;
+        }
+
+        var j = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
+        if (isEntityUpsideDown(entity)) {
+            j *= -1.0F;
+            h *= -1.0F;
+        }
+
+        h = Mth.wrapDegrees(h);
+        if (entity.hasPose(Pose.SLEEPING)) {
+            var direction = entity.getBedOrientation();
+            if (direction != null) {
+                float k = entity.getEyeHeight(Pose.STANDING) - 0.1F;
+                poseStack.translate(-direction.getStepX() * k, 0.0F, -direction.getStepZ() * k);
+            }
+        }
+
+        var ix = entity.getScale();
+        poseStack.scale(ix, ix, ix);
+        var k = this.getBob(entity, partialTicks);
+        setupRotations(entity, poseStack, k, f, partialTicks, ix);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        scale(entity, poseStack, partialTicks);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
+        var l = 0.0F;
+        var m = 0.0F;
+        if (!entity.isPassenger() && entity.isAlive()) {
+            l = entity.walkAnimation.speed(partialTicks);
+            m = entity.walkAnimation.position(partialTicks);
+            if (entity.isBaby()) m *= 3.0F;
+            if (l > 1.0F) l = 1.0F;
+        }
+
+        this.model.prepareMobModel(entity, m, l, partialTicks);
+        this.model.setupAnim(entity, m, l, k, h, j);
+        this.model.setAllVisible(true);
+        var minecraft = Minecraft.getInstance();
+        var bl = this.isBodyVisible(entity);
+        var bl2 = !bl && !entity.isInvisibleTo(minecraft.player);
+        var bl3 = minecraft.shouldEntityAppearGlowing(entity);
+        var renderType = this.getRenderType(entity, bl, bl2, bl3);
+        if (renderType != null) {
+            var vertexConsumer = buffer.getBuffer(renderType);
+            int n = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
+            float r = SVCConfig.tintHologram ? tintR : 1f, gr = SVCConfig.tintHologram ? tintG : 1f, b = SVCConfig.tintHologram ? tintB : 1f;
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, n, FastColor.ARGB32.colorFromFloat( bl2 ? 0.15F : this.data.getAlphaPulse(partialTicks) - 0.2f, r, gr, b));
+        }
+
+        if (!entity.isSpectator()) for (var renderLayer : this.layers) renderLayer.render(poseStack, buffer, packedLight, entity, m, l, partialTicks, k, h, j);
+        poseStack.popPose();
+    }
+
+    public @NotNull Vec3 getRenderOffset(AbstractClientPlayer entity, float partialTicks) {
+        return entity.isCrouching() ? new Vec3(0.0, -0.125, 0.0) : super.getRenderOffset(entity, partialTicks);
+    }
+
+    protected void setupRotations(AbstractClientPlayer entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        var f = entity.getSwimAmount(partialTick);
+        var g = entity.getViewXRot(partialTick);
+        if (entity.isFallFlying()) {
+            super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+            var h = (float)entity.getFallFlyingTicks() + partialTick;
+            var i = Mth.clamp(h * h / 100.0F, 0.0F, 1.0F);
+            if (!entity.isAutoSpinAttack()) poseStack.mulPose(Axis.XP.rotationDegrees(i * (-90.0F - g)));
+
+            var vec3 = entity.getViewVector(partialTick);
+            var vec32 = entity.getDeltaMovementLerped(partialTick);
+            var d = vec32.horizontalDistanceSqr();
+            var e = vec3.horizontalDistanceSqr();
+            if (d > (double)0.0F && e > (double)0.0F) {
+                double j = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
+                double k = vec32.x * vec3.z - vec32.z * vec3.x;
+                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(k) * Math.acos(j))));
+            }
+        } else if (f > 0.0F) {
+            super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+            var h = entity.isInWater() ? -90.0F - g : -90.0F;
+            var i = Mth.lerp(f, 0.0F, h);
+            poseStack.mulPose(Axis.XP.rotationDegrees(i));
+            if (entity.isVisuallySwimming()) poseStack.translate(0.0F, -1.0F, 0.3F);
+        } else super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+    }
+
+    @Override
+    public @NotNull ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
+        return this.data.getSkin();
+    }
+    *///? }
 }

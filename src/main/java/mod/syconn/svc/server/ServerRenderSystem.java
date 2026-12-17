@@ -4,6 +4,7 @@ import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.client.RenderTargetPacket;
 import mod.syconn.svc.network.packets.client.TextureSyncPacket;
 import mod.syconn.svc.server.savedData.HologramNetwork;
+import mod.syconn.svc.utils.entity.RenderTargetInfo;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +46,10 @@ public class ServerRenderSystem {
     }
 
     private void sendPayload(@NotNull ServerPlayer player, @NotNull Entity target) {
+        //? if 1.20.1
         Network.CHANNEL.sendToPlayer(player, new RenderTargetPacket(target));
+        //? if >=1.21.1
+        //Network.CHANNEL.sendToPlayer(player, new RenderTargetPacket(new RenderTargetInfo(target)));
     }
 
     private void sendPayloads(MinecraftServer server) {

@@ -1,5 +1,10 @@
 package mod.syconn.svc.client.screen.components;
 
+//? if 1.20.1
+import mod.syconn.svc.utils.item.HologramTag;
+//? if >= 1.21.1
+//import mod.syconn.svc.utils.item.HologramTag;
+
 import com.mojang.authlib.GameProfile;
 import mod.syconn.svc.blockentity.HoloProjectorBlockEntity;
 import mod.syconn.svc.client.screen.HologramScreen;
@@ -15,7 +20,6 @@ import mod.syconn.svc.utils.generic.ColorUtil;
 import mod.syconn.svc.utils.generic.GraphicsUtil;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import mod.syconn.svc.utils.interfaces.IWidgetComponent;
-import mod.syconn.svc.utils.item.HologramTag;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -103,7 +107,7 @@ public class CallMenuWidget implements IWidgetComponent {
     private void callHandheldPressed(int i) {
         var caller = this.screen.getCaller();
         if (caller != null) {
-            Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.CREATE, UUID.randomUUID(), true, false, new BlockPos(0, 0, 0),
+            Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.PacketCallType.CREATE, UUID.randomUUID(), true, false, new BlockPos(0, 0, 0),
                     List.of(caller, new CallData.Callee(this.shownCreateCallPlayers.get(this.scroll + i).profile.getId()))));
             Minecraft.getInstance().setScreen(null);
         }
@@ -126,7 +130,7 @@ public class CallMenuWidget implements IWidgetComponent {
         var name = this.showServerSkins ? this.shownServerTextures.get(this.scroll + i).skinId : this.shownSearchedPlayer.get(this.scroll + i).profile.getName();
         var caller = this.screen.getCaller();
         var pos = this.screen.getHoloPos() == null ? new BlockPos(0, 0, 0) : this.screen.getHoloPos();
-        if (caller != null) Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.LEAVE, UUID.randomUUID(), false, true, pos, List.of(caller)));
+        if (caller != null) Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.PacketCallType.LEAVE, UUID.randomUUID(), false, true, pos, List.of(caller)));
         Network.CHANNEL.sendToServer(new RenderHoloPlayerPacket(pos, this.screen.getHoloPos() == null, button.getType() == CheckButton.Type.CHECK ? name : ""));
         if (button.getType() == CheckButton.Type.CHECK) Minecraft.getInstance().setScreen(null);
         else button.visible = false;
@@ -261,7 +265,10 @@ public class CallMenuWidget implements IWidgetComponent {
                 final var minY = y + this.height * (i - this.scroll);
                 final var name = me ? mePrefix : (profile.getName() + suffix);
                 GraphicsUtil.fillRect(graphics, this.x, minY, width, this.height, ColorUtil.packArgb(74, 74, 74, 255));
+                //? if 1.20.1
                 PlayerFaceRenderer.draw(graphics, Minecraft.getInstance().getSkinManager().getInsecureSkinLocation(profile), this.x + 4, minY + 4, 24);
+                //? if >=1.21.1
+                //PlayerFaceRenderer.draw(graphics, Minecraft.getInstance().getSkinManager().getInsecureSkin(profile), this.x + 4, minY + 4, 24);
                 graphics.drawString(this.minecraft.font, Component.literal(name).withStyle(ChatFormatting.BOLD).withStyle(me ? ChatFormatting.GOLD : ChatFormatting.WHITE), this.x + 34, minY + 12 + offset, -1);
             }
         }
@@ -320,8 +327,14 @@ public class CallMenuWidget implements IWidgetComponent {
     }
 
     @Override
+    //? if 1.20.1
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    //? if >=1.21.1
+    //public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        //? if 1.20.1
         this.scroller.mouseScrolled(mouseX, mouseY, delta);
+        //? if >=1.21.1
+        //this.scroller.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         if (this.page == HologramScreen.Page.CREATE_CALL) return this.listedCreateCallPlayers.size() > 3;
         if (this.page == HologramScreen.Page.JOIN_CALL) return this.shownJoinCallPlayers.size() > 3;
         return this.shownSearchedPlayer.size() > 3;

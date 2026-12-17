@@ -8,6 +8,7 @@ import mod.syconn.svc.network.Network;
 import mod.syconn.svc.network.packets.server.HoloCallPacket;
 import mod.syconn.svc.server.savedData.extra.CallData;
 import mod.syconn.svc.utils.Constants;
+import mod.syconn.svc.utils.generic.GraphicsUtil;
 import mod.syconn.svc.utils.generic.ListUtil;
 import mod.syconn.svc.utils.item.HologramTag;
 import net.minecraft.client.Minecraft;
@@ -57,6 +58,7 @@ public class HologramScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        //? if 1.20.1
         this.searchBox.tick();
     }
 
@@ -123,11 +125,18 @@ public class HologramScreen extends Screen {
     }
 
     @Override
+    //? if 1.20.1 {
     public void renderBackground(GuiGraphics guiGraphics) {
         super.renderBackground(guiGraphics);
-
         var m = this.marginX() + 3;
         guiGraphics.blitNineSliced(HOLOGRAM_SCREEN, m, 64, 236, 143, 8, 236, 34, 1, 1);
+    //? } else {
+    /*public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderMenuBackground(guiGraphics);
+        this.renderBlurredBackground(partialTick);
+        var m = this.marginX() + 3;
+        GraphicsUtil.blitNineSliced(guiGraphics, HOLOGRAM_SCREEN, m, 64, 236, 143, 8, 236, 34, 1, 1);
+    *///? }
         guiGraphics.blit(HOLOGRAM_SCREEN, m, 35, 0, 78, 236, 33);
         guiGraphics.blit(HOLOGRAM_SCREEN, m + 11, 76, 244, 2, 12, 12);
     }
@@ -136,10 +145,14 @@ public class HologramScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft == null) return;
 
-        var leftPos = (this.width - 236) / 2;
+        //? if 1.20.1
         this.renderBackground(guiGraphics);
+        //? if >=1.21.1
+        //super.render(guiGraphics, mouseX, mouseY, partialTick);
+        var leftPos = (this.width - 236) / 2;
         guiGraphics.drawCenteredString(this.minecraft.font, this.pageTitle, leftPos + 119, 40, DyeColor.WHITE.getTextColor());
         this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
+        //? if 1.20.1
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
@@ -149,9 +162,15 @@ public class HologramScreen extends Screen {
     }
 
     @Override
+    //? if 1.20.1 {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         return this.callData.mouseScrolled(mouseX, mouseY, delta) || super.mouseScrolled(mouseX, mouseY, delta);
     }
+    //? } else {
+    /*public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return this.callData.mouseScrolled(mouseX, mouseY, scrollX, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+    *///? }
 
     public void hologramData(List<CallData.Call> playerCalls) {
         this.callData.handleNetworkPacket(playerCalls);
@@ -178,7 +197,7 @@ public class HologramScreen extends Screen {
         if (!this.callData.getCallMembers().isEmpty()) {
             var caller = this.getCaller();
             if (caller != null) {
-                Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.CREATE, UUID.randomUUID(), this.lockButton.getType() == LockButton.Type.LOCK, false, new BlockPos(0, 0, 0), ListUtil.append(getCaller(), this.callData.getCallMembers())));
+                Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.PacketCallType.CREATE, UUID.randomUUID(), this.lockButton.getType() == LockButton.Type.LOCK, false, new BlockPos(0, 0, 0), ListUtil.append(getCaller(), this.callData.getCallMembers())));
                 Minecraft.getInstance().setScreen(null);
             }
         }
@@ -188,14 +207,14 @@ public class HologramScreen extends Screen {
     public void joinCall(UUID callId) {
         var caller = this.getCaller();
         if (caller != null) {
-            Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.CONNECT, callId, false, false, new BlockPos(0, 0, 0), List.of(getCaller())));
+            Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.PacketCallType.CONNECT, callId, false, false, new BlockPos(0, 0, 0), List.of(getCaller())));
             Minecraft.getInstance().setScreen(null);
         }
     }
 
     public void leaveCall(UUID callId) {
         var caller = this.getCaller();
-        if (caller != null) Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.Type.LEAVE, callId, false, false, new BlockPos(0, 0, 0), List.of(caller)));
+        if (caller != null) Network.CHANNEL.sendToServer(new HoloCallPacket(HoloCallPacket.PacketCallType.LEAVE, callId, false, false, new BlockPos(0, 0, 0), List.of(caller)));
     }
 
     public @Nullable CallData.Callee getCaller() {

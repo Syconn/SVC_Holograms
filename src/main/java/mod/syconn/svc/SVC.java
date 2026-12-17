@@ -13,6 +13,17 @@ import mod.syconn.svc.server.SVCServer;
 import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.entity.ExtraRenderInfoManager;
 
+//? if neoforge {
+/*import net.neoforged.fml.common.Mod;
+
+@Mod(Constants.MOD)
+public final class SVC {
+
+    public SVC() {
+        init();
+    }
+*///? }
+
 //? if forge {
 /*import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -39,6 +50,8 @@ public final class SVC implements ModInitializer {
     //? }
 
     private void init() {
+        //? if >=1.21.1
+        //ModComponents.DATA_COMPONENTS.register();
         ModBlocks.BLOCKS.register();
         ModItems.ITEMS.register();
         ModItems.TABS.register();

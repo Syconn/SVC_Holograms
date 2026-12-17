@@ -1,5 +1,11 @@
 package mod.syconn.svc.server.savedData.extra;
 
+//? if >=1.21.1 {
+/*import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+*///? }
 import dev.architectury.utils.GameInstance;
 import mod.syconn.svc.compat.CompatManager;
 import mod.syconn.svc.compat.vc.IVoiceChatManager;
@@ -71,6 +77,12 @@ public class CallData {
     }
 
     public static class Callee {
+        //? if >=1.21.1 {
+        /*public static final StreamCodec<RegistryFriendlyByteBuf, Callee> STREAM_CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, c -> c.playerUUID, ByteBufCodecs.BOOL, c -> c.owner,
+                ByteBufCodecs.STRING_UTF8.map(ReceiverType::valueOf, ReceiverType::name), c -> c.type, ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), c -> Optional.ofNullable(c.receiverID),
+                (playerUUID, owner, type, receiverIDOpt) -> new Callee(playerUUID, owner, type, receiverIDOpt.orElse(null)));
+        *///? }
+
         public UUID playerUUID;
         public boolean owner;
         public ReceiverType type;

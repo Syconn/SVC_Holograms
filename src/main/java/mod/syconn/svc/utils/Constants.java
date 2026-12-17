@@ -10,6 +10,9 @@ public class Constants { // https://linkie.shedaniel.dev/ for mapping conversion
     public static final RandomSource RANDOM = RandomSource.createNewThreadLocalInstance();
 
     public static ResourceLocation withId(String s) {
+        //? if 1.20.1
         return new ResourceLocation(MOD, s);
+        //? if >=1.21.1
+        //return ResourceLocation.fromNamespaceAndPath(MOD, s);
     }
 }

@@ -172,7 +172,10 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
     }
 
     private void vertex(VertexConsumer vc, Matrix4f mat, float x, float y, float u, float v, int r, int g, int b, float alpha) {
+        //? if 1.20.1
         vc.vertex(mat, x, y, (float) 0).color(r, g, b, (int) (alpha * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(0, 1, 0).endVertex();
+        //? if >=1.21.1
+        //vc.addVertex(mat, x, y, (float) 0).setColor(r, g, b, (int) (alpha * 255)).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
     }
 
     private float noise(float time, float seed) {

@@ -39,7 +39,10 @@ public class HologramPlayer extends RemotePlayer {
         this.attackAnim = (float) swingTime / i;
     }
 
+    //? if fabric
     private int getCurrentSwingDuration() {
+    //? if neoforge
+    //public int getCurrentSwingDuration() {
         if (MobEffectUtil.hasDigSpeed(this)) {
             return 6 - (1 + MobEffectUtil.getDigSpeedAmplification(this));
         } else {

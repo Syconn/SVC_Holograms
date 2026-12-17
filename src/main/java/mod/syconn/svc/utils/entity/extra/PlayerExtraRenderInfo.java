@@ -1,5 +1,7 @@
 package mod.syconn.svc.utils.entity.extra;
 
+//? if >=1.21.1
+//import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +20,7 @@ public class PlayerExtraRenderInfo extends LivingEntityExtraRenderInfo {
     public void updateFakeEntity(@NotNull Entity entity) {
         super.updateFakeEntity(entity);
         if (!(entity instanceof Player player)) return;
-        for (int i = 0; i < armor.size(); ++i) player.getInventory().armor.set(i, armor.get(i));
+        for (var i = 0; i < armor.size(); ++i) player.getInventory().armor.set(i, armor.get(i));
     }
 
     @Override
@@ -29,19 +31,31 @@ public class PlayerExtraRenderInfo extends LivingEntityExtraRenderInfo {
     }
 
     @Override
+    //? if 1.20.1
     public void getInfoClientSide(FriendlyByteBuf buffer) {
+    //? if 1.21.1
+    //public void getInfoClientSide(RegistryFriendlyByteBuf buffer) {
         super.getInfoClientSide(buffer);
         int armorCount = buffer.readInt();
-        for (int i = 0; i < armorCount; i++) {
-            ItemStack stack = buffer.readItem();
+        for (var i = 0; i < armorCount; i++) {
+            //? if 1.20.1
+            var stack = buffer.readItem();
+            //? if >1.20.1
+            //var stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             armor.set(i, stack);
         }
     }
 
     @Override
+            //? if 1.20.1
     public void encodeInfoServerSide(FriendlyByteBuf buffer) {
+            //? if 1.21.1
+    //public void encodeInfoServerSide(RegistryFriendlyByteBuf buffer) {
         super.encodeInfoServerSide(buffer);
         buffer.writeInt(armor.size());
-        for (ItemStack stack : armor) buffer.writeItem(stack);
+        //? if 1.20.1
+        for (var stack : armor) buffer.writeItem(stack);
+        //? if >=1.21.1
+        //for (ItemStack stack : armor) ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
     }
 }

@@ -1,13 +1,11 @@
 package mod.syconn.svc.server.savedData;
 
-import dev.architectury.utils.GameInstance;
-import mod.syconn.svc.network.Network;
-import mod.syconn.svc.network.packets.client.UpdateProjectorCachePacket;
 import mod.syconn.svc.server.savedData.extra.CallData;
 import mod.syconn.svc.utils.block.WorldPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -88,10 +86,6 @@ public class HologramNetwork extends SavedData {
         return this.manager.getCallsForPlayer(playerID);
     }
 
-    public List<CallData.BlockReceiver> getDebugData() {
-        return this.manager.getDebugData();
-    }
-
     public void serverTick() {
         this.manager.tick();
     }
@@ -104,13 +98,14 @@ public class HologramNetwork extends SavedData {
     public void setDirty() {
         this.manager.validateCallLog();
         this.manager.validateReceivers();
-        var server = GameInstance.getServer();
-        if (server != null) server.overworld().getPlayers(LivingEntity::isAlive).forEach(serverPlayer -> Network.CHANNEL.sendToPlayer(serverPlayer, new UpdateProjectorCachePacket(this.getDebugData())));
         super.setDirty();
     }
 
     @Override
+    //? if 1.20.1
     public @NotNull CompoundTag save(CompoundTag compoundTag) {
+    //? if >=1.21.1
+    //public @NotNull CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         compoundTag.put("manager", manager.save());
         return compoundTag;
     }
@@ -119,6 +114,7 @@ public class HologramNetwork extends SavedData {
         manager.read(tag.getCompound("manager"));
     }
 
+    //? if 1.20.1 {
     public static HologramNetwork load(CompoundTag tag) {
         var network = create();
         network.read(tag);
@@ -132,4 +128,19 @@ public class HologramNetwork extends SavedData {
     public static HologramNetwork get(ServerLevel server) {
         return server.getServer().overworld().getDataStorage().computeIfAbsent(HologramNetwork::load, HologramNetwork::create, tagID);
     }
+    //? } else {
+    /*public static HologramNetwork load(CompoundTag tag, HolderLookup.Provider registries) {
+        var network = new HologramNetwork();
+        network.read(tag);
+        return network;
+    }
+
+    public static SavedData.Factory<HologramNetwork> factory() {
+        return new SavedData.Factory<>(HologramNetwork::new, HologramNetwork::load, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
+    }
+
+    public static HologramNetwork get(ServerLevel server) {
+        return server.getServer().overworld().getDataStorage().computeIfAbsent(factory(), tagID);
+    }
+    *///? }
 }

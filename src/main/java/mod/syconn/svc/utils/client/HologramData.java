@@ -1,5 +1,7 @@
 package mod.syconn.svc.utils.client;
 
+//? if >=1.21.1
+//import net.minecraft.client.resources.PlayerSkin;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.client.ClientLightTracker;
@@ -57,7 +59,10 @@ public class HologramData {
         this.activeRender = true;
         this.currentPosition = currentPosition;
         this.previousPosition = currentPosition;
+        //? if 1.20.1
         ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
+        //? if >=1.21.1
+        //ResourceUtil.loadSkin(info.getSkin().texture()).ifPresent(skin -> loadSkinAsync(profile, info.getSkin().model().equals(PlayerSkin.Model.SLIM), skin));
     }
 
     public HologramData(String name, UUID uniqueID, BlockPos worldPosition, boolean itemMode) {

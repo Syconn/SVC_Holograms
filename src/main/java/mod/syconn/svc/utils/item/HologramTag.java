@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+//? if 1.20.1 {
 public class HologramTag {
 
     private static final String ID = "hologramData";
@@ -106,3 +107,4 @@ public class HologramTag {
         stack.getOrCreateTag().put(ID, save());
     }
 }
+//? }

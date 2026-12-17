@@ -1,5 +1,6 @@
 package mod.syconn.svc.client.render.item;
 
+import mod.syconn.svc.utils.item.HologramTag;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.utils.GameInstance;
@@ -10,7 +11,6 @@ import mod.syconn.svc.utils.generic.MathUtil;
 import mod.syconn.svc.utils.generic.ModelUtil;
 import mod.syconn.svc.utils.interfaces.IModifiedItemRenderer;
 import mod.syconn.svc.utils.interfaces.IModifiedPoseRenderer;
-import mod.syconn.svc.utils.item.HologramTag;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;

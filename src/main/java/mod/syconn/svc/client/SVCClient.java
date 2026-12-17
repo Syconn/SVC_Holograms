@@ -45,7 +45,9 @@ public class SVCClient {
 
         ClientLifecycleEvent.CLIENT_SETUP.register(SVCClient::setupEvent);
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(SVCClient::onClientJoin);
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientLightTracker.clear());
         ClientTickEvent.CLIENT_PRE.register(SVCClient::playerTickEvent);
+        ClientLifecycleEvent.CLIENT_LEVEL_LOAD.register(level -> ClientLightTracker.clearNoRelight());
     }
 
     private static void setupEvent(Minecraft minecraft) {
@@ -104,8 +106,12 @@ public class SVCClient {
     }
 
     public static float getTickDelta() {
+        //? if 1.20.1 {
         var mc = Minecraft.getInstance();
         if (mc.isPaused()) return ((MinecraftAccessor) mc).getPausedTickDelta();
         return mc.getFrameTime();
+        //? } else {
+        /*return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        *///? }
     }
 }
