@@ -1,6 +1,9 @@
 package mod.syconn.svc.client.model;
 
-import net.minecraft.client.model.PlayerModel;
+//? if <=1.21.1
+//import net.minecraft.client.model.PlayerModel;
+//? if >=26.1.2
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 

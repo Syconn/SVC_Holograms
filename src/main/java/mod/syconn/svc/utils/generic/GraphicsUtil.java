@@ -6,7 +6,7 @@ import com.mojang.math.Divisor;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -15,10 +15,10 @@ import java.util.function.Function;
 
 public class GraphicsUtil {
 
-    public static void blitSliced(GuiGraphics graphics, ResourceLocation location, int x, int y, int height, int uWidth, int uHeight, int uX, int uY) {
-        graphics.blit(location, x, y, uX, uY, uWidth, uHeight);
-        for (int i = 0; i < height; i++) graphics.blit(location, x, y + uHeight + i, uX, uY + 1, uWidth, 1);
-        graphics.blit(location, x, y + uHeight + height, uX, uY + 2, uWidth, uHeight);
+    public static void blitSliced(GuiGraphics graphics, Identifier identifier, int x, int y, int height, int uWidth, int uHeight, int uX, int uY) {
+        graphics.blit(identifier, x, y, uX, uY, uWidth, uHeight);
+        for (int i = 0; i < height; i++) graphics.blit(identifier, x, y + uHeight + i, uX, uY + 1, uWidth, 1);
+        graphics.blit(identifier, x, y + uHeight + height, uX, uY + 2, uWidth, uHeight);
     }
 
     public static void fillRect(GuiGraphics graphics, int x, int y, int width, int height, int rgba) {
@@ -30,7 +30,7 @@ public class GraphicsUtil {
         int pMaxY = y + height;
         Matrix4f matrix4f = graphics.pose().last().pose();
         //? if 1.20.1 {
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
+        /*BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -39,8 +39,8 @@ public class GraphicsUtil {
         bufferbuilder.vertex(matrix4f, (float)pMaxX, (float)pMaxY, (float)0).color(r, g, b, a).endVertex();
         bufferbuilder.vertex(matrix4f, (float)pMaxX, (float)y, (float)0).color(r, g, b, a).endVertex();
         BufferUploader.drawWithShader(bufferbuilder.end());
-        //? } else {
-        /*RenderSystem.enableBlend();
+        *///? } else {
+        RenderSystem.enableBlend();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         var buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         buffer.addVertex(matrix4f, (float) x, (float) y, (float) 0).setColor(r, g, b, a);
@@ -48,11 +48,11 @@ public class GraphicsUtil {
         buffer.addVertex(matrix4f, (float) pMaxX, (float) pMaxY, (float) 0).setColor(r, g, b, a);
         buffer.addVertex(matrix4f, (float) pMaxX, (float) y, (float) 0).setColor(r, g, b, a);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
-        *///? }
+        //? }
         RenderSystem.disableBlend();
     }
 
-    public static void blitWithBorder(GuiGraphics graphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight, int topBorder, int bottomBorder, int leftBorder, int rightBorder) {
+    public static void blitWithBorder(GuiGraphics graphics, Identifier texture, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight, int topBorder, int bottomBorder, int leftBorder, int rightBorder) {
         int fillerWidth = textureWidth - leftBorder - rightBorder;
         int fillerHeight = textureHeight - topBorder - bottomBorder;
         int canvasWidth = width - leftBorder - rightBorder;
@@ -80,11 +80,11 @@ public class GraphicsUtil {
         }
     }
 
-    public static void blitNineSliced(GuiGraphics graphics, ResourceLocation atlasLocation, int x, int y, int width, int height, int sliceSize, int uOffset, int vOffset, int textureWidth, int textureHeight) {
+    public static void blitNineSliced(GuiGraphics graphics, Identifier atlasLocation, int x, int y, int width, int height, int sliceSize, int uOffset, int vOffset, int textureWidth, int textureHeight) {
         blitNineSliced(graphics, atlasLocation, x, y, width, height, sliceSize, sliceSize, sliceSize, sliceSize, uOffset, vOffset, textureWidth, textureHeight);
     }
 
-    private static void blitNineSliced(GuiGraphics graphics, ResourceLocation atlasLocation, int x, int y, int width, int height, int leftSliceWidth, int topSliceHeight, int rightSliceWidth, int bottomSliceHeight, int uWidth, int vHeight, int textureX, int textureY) {
+    private static void blitNineSliced(GuiGraphics graphics, Identifier atlasLocation, int x, int y, int width, int height, int leftSliceWidth, int topSliceHeight, int rightSliceWidth, int bottomSliceHeight, int uWidth, int vHeight, int textureX, int textureY) {
         leftSliceWidth = Math.min(leftSliceWidth, width / 2);
         rightSliceWidth = Math.min(rightSliceWidth, width / 2);
         topSliceHeight = Math.min(topSliceHeight, height / 2);
@@ -112,7 +112,7 @@ public class GraphicsUtil {
         }
     }
 
-    private static void blitRepeating(GuiGraphics graphics, ResourceLocation atlasLocation, int x, int y, int width, int height, int uOffset, int vOffset, int sourceWidth, int sourceHeight) {
+    private static void blitRepeating(GuiGraphics graphics, Identifier atlasLocation, int x, int y, int width, int height, int uOffset, int vOffset, int sourceWidth, int sourceHeight) {
         int i = x;
 
         int j;

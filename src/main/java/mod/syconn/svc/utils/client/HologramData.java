@@ -1,7 +1,7 @@
 package mod.syconn.svc.utils.client;
 
 //? if >=1.21.1
-//import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
 import mod.syconn.svc.client.ClientLightTracker;
@@ -13,13 +13,13 @@ import mod.syconn.svc.utils.generic.AnimationUtil;
 import mod.syconn.svc.utils.generic.ResourceUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,7 +39,7 @@ public class HologramData {
     private UUID uniqueID;
     private GameProfile profile;
     private HologramRenderer renderer;
-    private ResourceLocation skin;
+    private Identifier skin;
     private Vec3 currentPosition;
     private Vec3 previousPosition;
     private Runnable endCall = null;
@@ -60,9 +60,9 @@ public class HologramData {
         this.currentPosition = currentPosition;
         this.previousPosition = currentPosition;
         //? if 1.20.1
-        ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
+        //ResourceUtil.loadSkin(info.getSkinLocation()).ifPresent(skin -> loadSkinAsync(profile, info.getModelName().equals("slim"), skin));
         //? if >=1.21.1
-        //ResourceUtil.loadSkin(info.getSkin().texture()).ifPresent(skin -> loadSkinAsync(profile, info.getSkin().model().equals(PlayerSkin.Model.SLIM), skin));
+        ResourceUtil.loadSkin(info.getSkin().texture()).ifPresent(skin -> loadSkinAsync(profile, info.getSkin().model().equals(PlayerSkin.Model.SLIM), skin));
     }
 
     public HologramData(String name, UUID uniqueID, BlockPos worldPosition, boolean itemMode) {
@@ -82,7 +82,7 @@ public class HologramData {
         this.profile = new GameProfile(Util.NIL_UUID, name);
         this.transition = TRANSITION_TICKS;
         this.activeRender = true;
-        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, location) -> ResourceUtil.loadSkin(location).ifPresent(skin -> loadSkinAsync(profile, slim, skin)));
+        ResourceUtil.getOrLoadFromUsername(name, (profile, slim, identifier) -> ResourceUtil.loadSkin(identifier).ifPresent(skin -> loadSkinAsync(profile, slim, skin)));
         return this;
     }
 
@@ -205,7 +205,7 @@ public class HologramData {
         return player;
     }
 
-    public ResourceLocation getSkin() {
+    public Identifier getSkin() {
         return skin;
     }
 

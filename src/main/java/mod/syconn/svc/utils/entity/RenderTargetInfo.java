@@ -1,9 +1,9 @@
 package mod.syconn.svc.utils.entity;
 
 //? if >=1.21.1 {
-/*import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-*///? }
+//? }
 import mod.syconn.svc.client.ClientRenderSystem;
 import mod.syconn.svc.utils.interfaces.IExtraRenderInfo;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +19,7 @@ import java.util.UUID;
 public class RenderTargetInfo {
 
     //? if >=1.21.1
-    //public static final StreamCodec<RegistryFriendlyByteBuf, RenderTargetInfo> STREAM_CODEC = StreamCodec.of((buf, value) -> value.encode(buf), RenderTargetInfo::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, RenderTargetInfo> STREAM_CODEC = StreamCodec.of((buf, value) -> value.encode(buf), RenderTargetInfo::new);
 
     private final UUID uuid;
     private final String entityTypeId;
@@ -44,9 +44,9 @@ public class RenderTargetInfo {
     }
 
     //? if 1.20.1
-    public RenderTargetInfo(FriendlyByteBuf buffer) {
+    //public RenderTargetInfo(FriendlyByteBuf buffer) {
     //? if >=1.21.1
-    //public RenderTargetInfo(RegistryFriendlyByteBuf buffer) {
+    public RenderTargetInfo(RegistryFriendlyByteBuf buffer) {
         uuid = buffer.readUUID();
         name = buffer.readUtf();
         var px = buffer.readFloat();
@@ -111,9 +111,9 @@ public class RenderTargetInfo {
     }
 
     //? if 1.20.1
-    public void encode(FriendlyByteBuf buffer) {
+    //public void encode(FriendlyByteBuf buffer) {
     //? if >=1.21.1
-    //public void encode(RegistryFriendlyByteBuf buffer) {
+    public void encode(RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(uuid);
         buffer.writeUtf(name);
         buffer.writeFloat((float)pos.x);

@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -31,7 +31,7 @@ import java.util.UUID;
 
 public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<HoloProjectorBlockEntity> {
 
-    private static final ResourceLocation HOLOGRAM_TEXTURE = Constants.withId("textures/block/holo/hologram_ring.png");
+    private static final Identifier HOLOGRAM_TEXTURE = Constants.withId("textures/block/holo/hologram_ring.png");
     private final HashMap<UUID, HologramData> SOLO_RENDERER = new HashMap<>();
     private final HashMap<UUID, Map<UUID, HologramData>> MULI_RENDERER = new HashMap<>();
 
@@ -173,9 +173,9 @@ public class HoloProjectorBlockEntityRenderer implements BlockEntityRenderer<Hol
 
     private void vertex(VertexConsumer vc, Matrix4f mat, float x, float y, float u, float v, int r, int g, int b, float alpha) {
         //? if 1.20.1
-        vc.vertex(mat, x, y, (float) 0).color(r, g, b, (int) (alpha * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(0, 1, 0).endVertex();
+        //vc.vertex(mat, x, y, (float) 0).color(r, g, b, (int) (alpha * 255)).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(0, 1, 0).endVertex();
         //? if >=1.21.1
-        //vc.addVertex(mat, x, y, (float) 0).setColor(r, g, b, (int) (alpha * 255)).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
+        vc.addVertex(mat, x, y, (float) 0).setColor(r, g, b, (int) (alpha * 255)).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
     }
 
     private float noise(float time, float seed) {

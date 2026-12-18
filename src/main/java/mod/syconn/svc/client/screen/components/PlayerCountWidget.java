@@ -7,13 +7,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
 public class PlayerCountWidget extends AbstractWidget implements IWidgetComponent {
 
-    private static final ResourceLocation HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
+    private static final Identifier HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
     private List<Component> players;
 
     public PlayerCountWidget(int x, int y) {

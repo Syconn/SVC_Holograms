@@ -1,21 +1,21 @@
 package mod.syconn.svc.network.packets.client;
 
 //? if 1.20.1 {
-import dev.architectury.networking.NetworkManager;
+/*import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.FriendlyByteBuf;
 import java.util.function.Supplier;
-//? } else {
-/*import net.minecraft.network.chat.ComponentSerialization;
+*///? } else {
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import mod.syconn.svc.utils.Constants;
-*///? }
-import mod.syconn.svc.network.Network;
+//? }
+import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.chat.Component;
 
 //? if 1.20.1 {
-public class MessagePlayerPacket {
+/*public class MessagePlayerPacket {
 
     private final Component msg;
 
@@ -34,8 +34,8 @@ public class MessagePlayerPacket {
     public void apply(Supplier<NetworkManager.PacketContext> context) {
         context.get().queue(() -> context.get().getPlayer().sendSystemMessage(this.msg));
     }
-    //? } else {
-    /*public record MessagePlayerPacket(Component msg) implements CustomPacketPayload {
+    *///? } else {
+    public record MessagePlayerPacket(Component msg) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<MessagePlayerPacket> TYPE = new CustomPacketPayload.Type<>(Constants.withId("message_player_packet"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessagePlayerPacket> STREAM_CODEC = StreamCodec.composite(ComponentSerialization.TRUSTED_STREAM_CODEC, MessagePlayerPacket::msg, MessagePlayerPacket::new);
@@ -48,5 +48,5 @@ public class MessagePlayerPacket {
     public static void handle(MessagePlayerPacket packet, NetworkManager.PacketContext context) {
         context.queue(() -> context.getPlayer().sendSystemMessage(packet.msg));
     }
-    *///? }
+    //? }
 }

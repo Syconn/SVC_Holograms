@@ -32,21 +32,27 @@ repositories {
 val isDeobfuscated = stonecutter.current.parsed >= "26.1"
 dependencies {
     val imp = if (isDeobfuscated) "implementation" else "modImplementation"
+    val rnt = if (isDeobfuscated) "runtimeOnly" else "modRuntimeOnly"
     val loader = when {
         mod.isForge -> "forge"
         mod.isNeoforge -> "neoforge"
         else -> "fabric"
     }
 
-    add("modRuntimeOnly", "maven.modrinth:simple-voice-chat:$loader-${mod.prop("vc")}")
+    add(rnt, "maven.modrinth:simple-voice-chat:$loader-${mod.prop("vc")}")
     if (loader == "fabric") {
-        add("modRuntimeOnly", "de.maxhenkel.voicechat:voicechat-api:${mod.prop("vcapi")}")
+        add(rnt, "de.maxhenkel.voicechat:voicechat-api:${mod.prop("vcapi")}")
         add(imp, "de.maxhenkel.voicechat:voicechat-api:${mod.prop("vcapi")}")
     } else add("compileOnly", "de.maxhenkel.voicechat:voicechat-api:${mod.prop("vcapi")}")
 
     add(imp, "dev.architectury:architectury-${loader}:${mod.prop("arch")}")
 
-    val midnight = "eu.midnightdust:midnightlib:${mod.prop("midnight")}+${mod.prop("minecraft_version")}-$loader"
+    var midnight = ""
+    if (mod.prop("minecraft_version") == "26.1.2") {
+        midnight = "eu.midnightdust:midnightlib:${mod.prop("midnight")}+26.1-$loader"
+    } else {
+        midnight = "eu.midnightdust:midnightlib:${mod.prop("midnight")}+${mod.prop("minecraft_version")}-$loader"
+    }
     add(imp, midnight)
     include(midnight)
 }

@@ -103,9 +103,9 @@ public class HologramNetwork extends SavedData {
 
     @Override
     //? if 1.20.1
-    public @NotNull CompoundTag save(CompoundTag compoundTag) {
+    //public @NotNull CompoundTag save(CompoundTag compoundTag) {
     //? if >=1.21.1
-    //public @NotNull CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public @NotNull CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         compoundTag.put("manager", manager.save());
         return compoundTag;
     }
@@ -115,7 +115,7 @@ public class HologramNetwork extends SavedData {
     }
 
     //? if 1.20.1 {
-    public static HologramNetwork load(CompoundTag tag) {
+    /*public static HologramNetwork load(CompoundTag tag) {
         var network = create();
         network.read(tag);
         return network;
@@ -128,8 +128,8 @@ public class HologramNetwork extends SavedData {
     public static HologramNetwork get(ServerLevel server) {
         return server.getServer().overworld().getDataStorage().computeIfAbsent(HologramNetwork::load, HologramNetwork::create, tagID);
     }
-    //? } else {
-    /*public static HologramNetwork load(CompoundTag tag, HolderLookup.Provider registries) {
+    *///? } else {
+    public static HologramNetwork load(CompoundTag tag, HolderLookup.Provider registries) {
         var network = new HologramNetwork();
         network.read(tag);
         return network;
@@ -142,5 +142,5 @@ public class HologramNetwork extends SavedData {
     public static HologramNetwork get(ServerLevel server) {
         return server.getServer().overworld().getDataStorage().computeIfAbsent(factory(), tagID);
     }
-    *///? }
+    //? }
 }

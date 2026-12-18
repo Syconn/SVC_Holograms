@@ -3,7 +3,7 @@ package mod.syconn.svc.utils.generic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -94,14 +94,14 @@ public class NBTUtil {
     }
 
     //? if 1.20.1 {
-    public static ResourceLocation getResourceLocation(CompoundTag tag) {
-        return new ResourceLocation(tag.getString("resourceLocation"));
+    /*public static Identifier getIdentifier(CompoundTag tag) {
+        return new Identifier(tag.getString("resourceLocation"));
     }
 
-    public static CompoundTag putResourceLocation(ResourceLocation location) {
-        return NBTUtil.convert(t -> t.putString("resourceLocation", location.toString()));
+    public static CompoundTag putIdentifier(Identifier identifier) {
+        return NBTUtil.convert(t -> t.putString("resourceLocation", identifier.toString()));
     }
-    //? }
+    *///? }
 
     public static UUID getUUID(CompoundTag tag) {
         return tag.getUUID("id");

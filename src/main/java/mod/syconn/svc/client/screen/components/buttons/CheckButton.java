@@ -5,11 +5,11 @@ import mod.syconn.svc.utils.Constants;
 import mod.syconn.svc.utils.interfaces.IWidgetComponent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class CheckButton extends ExpandedButton implements IWidgetComponent {
 
-    private static final ResourceLocation HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
+    private static final Identifier HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
     private final Type type;
 
     public CheckButton(int xPos, int yPos, Type type, String hoverText, OnPress handler) {

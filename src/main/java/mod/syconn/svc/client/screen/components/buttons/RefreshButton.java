@@ -11,12 +11,12 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class RefreshButton extends ExpandedButton {
 
-    private static final ResourceLocation COMPONENTS = Constants.withId("textures/gui/components.png");
+    private static final Identifier COMPONENTS = Constants.withId("textures/gui/components.png");
 
     public RefreshButton(int xPos, int yPos, OnPress handler) {
         super(xPos, yPos, 10, 10, Component.empty(), b -> handler.onPress());

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 public class ScrollerWidget extends AbstractWidget implements IWidgetComponent {
 
-    private static final ResourceLocation HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
+    private static final Identifier HOLOGRAM_SCREEN = Constants.withId("textures/gui/hologram_screen.png");
     private final Function<ScrollerWidget, Boolean> canScroll;
     private final Consumer<Integer> scrollTo;
     private int size;
@@ -41,9 +41,9 @@ public class ScrollerWidget extends AbstractWidget implements IWidgetComponent {
 
     @Override
     //? if 1.20.1
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    //public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
     //? if >=1.21.1
-    //public boolean mouseScrolled(double d, double e, double f, double delta) {
+    public boolean mouseScrolled(double d, double e, double f, double delta) {
         if (!this.canScroll.apply(this)) return false;
         else {
             this.scrollOffs = this.subtractInputFromScroll(this.scrollOffs, delta);

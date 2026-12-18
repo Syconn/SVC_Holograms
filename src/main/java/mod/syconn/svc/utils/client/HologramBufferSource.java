@@ -3,7 +3,7 @@ package mod.syconn.svc.utils.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.regex.Matcher;
@@ -25,9 +25,9 @@ public class HologramBufferSource implements MultiBufferSource {
     private RenderType convertRenderType(RenderType renderType) {
         Matcher matcher = Pattern.compile("Optional\\[(.*?)\\]").matcher(renderType.toString());
         //? if 1.20.1
-        if (matcher.find()) return RenderType.entityTranslucentCull(new ResourceLocation(matcher.group(1)));
+        //if (matcher.find()) return RenderType.entityTranslucentCull(new Identifier(matcher.group(1)));
         //? if >=1.21.1
-        //if (matcher.find()) return RenderType.entityTranslucentCull(ResourceLocation.withDefaultNamespace(matcher.group(1)));
+        if (matcher.find()) return RenderType.entityTranslucentCull(Identifier.withDefaultNamespace(matcher.group(1)));
         else return renderType;
     }
 }

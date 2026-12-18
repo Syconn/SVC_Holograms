@@ -51,7 +51,7 @@ public final class SVC implements ModInitializer {
 
     private void init() {
         //? if >=1.21.1
-        //ModComponents.DATA_COMPONENTS.register();
+        ModComponents.DATA_COMPONENTS.register();
         ModBlocks.BLOCKS.register();
         ModItems.ITEMS.register();
         ModItems.TABS.register();

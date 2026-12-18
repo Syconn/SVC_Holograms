@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -15,7 +15,7 @@ import java.awt.*;
 
 public class ToggleButton extends ExpandedButton implements IWidgetComponent {
 
-    private static final ResourceLocation WIDGETS = Constants.withId("textures/gui/hologram_screen.png");
+    private static final Identifier WIDGETS = Constants.withId("textures/gui/hologram_screen.png");
     private final Color color;
     private boolean active;
     private boolean locked;

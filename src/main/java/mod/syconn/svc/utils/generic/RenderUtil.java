@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
@@ -29,8 +29,8 @@ import org.jetbrains.annotations.NotNull;
 public class RenderUtil {
 
     private static int slotMainHand = 0;
-    private static final ModelResourceLocation TRIDENT_MODEL = ModelResourceLocation.vanilla("trident", "inventory");
-    private static final ModelResourceLocation SPYGLASS_MODEL = ModelResourceLocation.vanilla("spyglass", "inventory");
+    private static final ModelIdentifier TRIDENT_MODEL = ModelIdentifier.vanilla("trident", "inventory");
+    private static final ModelIdentifier SPYGLASS_MODEL = ModelIdentifier.vanilla("spyglass", "inventory");
 
     public static boolean handleReequipAnimation(@NotNull ItemStack from, @NotNull ItemStack to, int slot) {
         if (from.getItem() instanceof IItemExtensions ext) {

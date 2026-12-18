@@ -1,8 +1,8 @@
 package mod.syconn.svc.blockentity;
 
 //? if >=1.21.1 {
-/*import net.minecraft.core.HolderLookup;
-*///? }
+import net.minecraft.core.HolderLookup;
+//? }
 import mod.syconn.svc.blocks.HoloProjectorBlock;
 import mod.syconn.svc.client.ClientHooks;
 import mod.syconn.svc.client.sounds.BlockHoloProjectorSoundInstance;
@@ -158,42 +158,42 @@ public class HoloProjectorBlockEntity extends SyncedBlockEntity { // TODO NEED D
 
     @Override
     //? if 1.20.1
-    public void load(CompoundTag tag) {
+    //public void load(CompoundTag tag) {
     //? if >=1.21.1
-    //protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         this.receiverUUID = NBTUtil.getNullable(tag.getCompound("receiverUUID"), NBTUtil::getUUID);
         this.soloRender = NBTUtil.getNullable(tag.getCompound("soloRender"), t -> t.getString(""));
         this.rotation = tag.getDouble("rotation");
         //? if 1.20.1
-        this.particleQueue = NBTUtil.getList(tag.getCompound("queue"), ParticleEvent::from);
+        //this.particleQueue = NBTUtil.getList(tag.getCompound("queue"), ParticleEvent::from);
         //? if >=1.21.1
-        //this.particleQueue = NBTUtil.getList(tag.getCompound("queue"), nbt -> ParticleEvent.from(nbt, provider));
+        this.particleQueue = NBTUtil.getList(tag.getCompound("queue"), nbt -> ParticleEvent.from(nbt, provider));
         if (tag.contains("renderables")) this.renderables = NBTUtil.getMap(tag.getCompound("renderables"), NBTUtil::getUUID, NBTUtil::getVec3);
     }
 
     @Override
     //? if 1.20.1
-    protected void saveAdditional(CompoundTag tag) {
+    //protected void saveAdditional(CompoundTag tag) {
     //? if >=1.21.1
-    //protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         tag.put("receiverUUID", NBTUtil.putNullable(this.receiverUUID, NBTUtil::putUUID));
         tag.put("soloRender", NBTUtil.putNullable(this.soloRender, s -> NBTUtil.convert(t -> t.putString("", s))));
         tag.putDouble("rotation", this.rotation);
         //? if 1.20.1
-        tag.put("queue", NBTUtil.putList(this.particleQueue, ParticleEvent::save));
+        //tag.put("queue", NBTUtil.putList(this.particleQueue, ParticleEvent::save));
         //? if >=1.21.1
-        //tag.put("queue", NBTUtil.putList(this.particleQueue, event -> event.save(provider)));
+        tag.put("queue", NBTUtil.putList(this.particleQueue, event -> event.save(provider)));
     }
 
     @Override
     //? if 1.20.1
-    protected void saveSyncData(CompoundTag tag) {
+    //protected void saveSyncData(CompoundTag tag) {
     //? if >=1.21.1
-    //protected void saveSyncData(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveSyncData(CompoundTag tag, HolderLookup.Provider registries) {
         //? if 1.20.1
-        this.saveAdditional(tag);
+        //this.saveAdditional(tag);
         //? if >=1.21.1
-        //this.saveAdditional(tag, registries);
+        this.saveAdditional(tag, registries);
         tag.put("renderables", NBTUtil.putMap(this.renderables, NBTUtil::putUUID, NBTUtil::putVec3));
     }
 }
